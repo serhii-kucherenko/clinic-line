@@ -2,7 +2,7 @@
 
 Same decoding for all: greedy, no sampling, no retries, at most 256 new tokens, language fixed to English.
 """
-import os, sys, types
+import json, os, sys, types
 import torch
 from audio import ROOT, SR
 from phrases import KEYWORDS
@@ -33,9 +33,15 @@ def attach(m, adapter):
     if outer: m.model = net.merge_and_unload()
     else: m.model.thinker = net.merge_and_unload()
 
-def qwen_model(adapter=None, dtype=torch.float16, device=DEVICE, direct=False):
-    """direct: load on the device in its final precision, so the full-precision copy never exists. Not for merging an adapter."""
+def direct_is_the_same():
+    """True once check_load.py has shown the same weights and the same text."""
+    f = ROOT / "runs/speed/load.json"; r = json.loads(f.read_text()) if f.exists() else {}
+    return r.get("weights_checked", 0) > 0 and r["weights_differ_count"] == 0 and r["text_same"] == r["text_checked"]
+
+def qwen_model(adapter=None, dtype=torch.float16, device=DEVICE, direct=None):
+    """direct: load on the device in half precision, so the full-precision copy never exists. Merging an adapter needs that copy."""
     from qwen_asr import Qwen3ASRModel
+    if direct is None: direct = not adapter and dtype == torch.float16 and direct_is_the_same()
     where = dict(dtype=dtype, device_map=device) if direct else dict(dtype=torch.float32)
     m = Qwen3ASRModel.from_pretrained(str(QWEN), max_new_tokens=MAX_NEW, max_inference_batch_size=-1, **where)
     if adapter: attach(m, adapter)

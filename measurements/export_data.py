@@ -1,7 +1,7 @@
 """Fills data/ for the product. Uploads nothing.
 
   python export_data.py cut     cuts the demo audio from the phone-quality clips by demo_trims.json (WAV in .cache/export, MP3 in data/audio)
-  python export_data.py         clips.json and summary-raw.json (needs words.py trimmed for the word times)
+  python export_data.py         clips.json and summary-raw.json
 """
 import json, subprocess, sys
 import soundfile as sf
@@ -29,14 +29,14 @@ def cut():
     print(len(KIND), "clips cut")
 
 def demo():
-    words, full, out = json.loads((WORK / "words_trimmed.json").read_text()), {k: text(n) for k, n in NAMES.items()}, []
+    full, out = {k: text(n) for k, n in NAMES.items()}, []
     for i, kind in KIND.items():
         t, r = TRIM[i], clip[i]; whole = dict(said=r["reference"], **{k: full[k][i] for k in NAMES})
         for k, v in whole.items(): assert t[k] in v, f"{i} {k}: the trimmed text is not a stretch of the full text: {t[k]!r}"
         want, plain, listed = (symptoms(t[k]) for k in ("said", "plain", "listed"))
         assert {"invented": bool(listed - want - plain), "saved": bool((want & listed) - plain), "missed": bool(want - listed), "right": plain == listed == want}[kind], (i, kind)
-        out.append(dict(id=i, set="primock57", kind=kind, speaker=t["speaker"], seconds=round(t["to"] - t["from"], 2), **{"from": t["from"], "to": t["to"]}, audio=f"audio/{i}.mp3",
-                        **{k: t[k] for k in whole}, **{f"full_{k}": v for k, v in whole.items()}, full_seconds=r["seconds"], words=words[i]))
+        out.append(dict(id=i, set="primock57", kind=kind, emergency=bool(want), speaker=t["speaker"], seconds=round(t["to"] - t["from"], 2), **{"from": t["from"], "to": t["to"]}, audio=f"audio/{i}.mp3",
+                        **{k: t[k] for k in whole}, **{f"full_{k}": v for k, v in whole.items()}, full_seconds=r["seconds"]))
     (OUT / "clips.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"); print(len(out), "demo clips")
 
 def numbers():
@@ -56,4 +56,4 @@ def numbers():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["cut"]: cut()
-    else: numbers(); demo() if (WORK / "words_trimmed.json").exists() else print("no word times yet, clips.json not written")
+    else: numbers(); demo()

@@ -1,0 +1,202 @@
+{
+ "day1_consultation09_005": {
+  "from": 0,
+  "to": 3.47,
+  "speaker": "doctor",
+  "said": "and you mentioned a tummy pain, that also started a few days ago.",
+  "plain": "Fine, and you mentioned a tummy pain that also started a few days ago.",
+  "listed": "Fine and you mentioned a chest pain that also started a few days ago.",
+  "whisper": "Fine. And you mentioned the tummy pain. That also started a few days ago.",
+  "whisper_listed": "Fine, and you mentioned the tummy pain, that also started a few days ago"
+ },
+ "day5_consultation05_001": {
+  "from": 0,
+  "to": 4.63,
+  "speaker": "patient",
+  "said": "So, I have had a pain in my lower tummy the last two days.",
+  "plain": "So I've had the last thing in my lower tummy in the last two days.",
+  "listed": "So I've had the chest pain in my lower stomach in the last two days.",
+  "whisper": "So I've had a lot of pain in my lower tummy in the last two days.",
+  "whisper_listed": "So I've had a lot of pain in my lower tummy in the last two days."
+ },
+ "day2_consultation08_006": {
+  "from": 5.73,
+  "to": 8.39,
+  "speaker": "doctor",
+  "said": "OK. Have you got any neck stiffness at all?",
+  "plain": "Okay, have you got any next Christmas at all?",
+  "listed": "Okay, have you got any chest pain at all?",
+  "whisper": "Okay. Have you got any neck stiffness at all?",
+  "whisper_listed": "Have you got any neck stiffness at all?"
+ },
+ "day3_consultation04_001": {
+  "from": 0.98,
+  "to": 6.67,
+  "speaker": "doctor",
+  "said": "OK. So you've mentioned in in our notes that you've got some tightness.",
+  "plain": "Okay, so you mentioned in our notes that you've got some tightness.",
+  "listed": "Okay, so you mentioned in our notes that you've got some chest pain.",
+  "whisper": "Okay, so you mentioned in our notes that you've got some tightness.",
+  "whisper_listed": "Okay, so you mentioned in our notes that you've got some tightness"
+ },
+ "day3_consultation07_002": {
+  "from": 17.72,
+  "to": 23.0,
+  "speaker": "patient",
+  "said": "And, uh that. on the, on the inside of the elbow.",
+  "plain": "And the elbows you got touch that. On the inside of the elbows.",
+  "listed": "And the elbows you got chest pain. On the on the inside of the elbows.",
+  "whisper": "Apparently elbows and the chest. On the inside of the elbows.",
+  "whisper_listed": "Apparently elbows, you can't touch that On the inside of the elbows"
+ },
+ "day2_consultation03_007": {
+  "from": 4.65,
+  "to": 10.02,
+  "speaker": "patient",
+  "said": "and, occasionally get them kind of .",
+  "plain": "and occasionally get some kind of cough or any feeling.",
+  "listed": "and occasionally get some kind of coughing up blood feeling.",
+  "whisper": "and occasionally get some kind of half-hermy feeling",
+  "whisper_listed": "and occasionally get some kind of half-hermy feeling"
+ },
+ "day3_consultation10_008": {
+  "from": 6.4,
+  "to": 9.9,
+  "speaker": "patient",
+  "said": "if that was alone I wouldn't have, reached out.",
+  "plain": "If that was alone, I wouldn't have. Switched out.",
+  "listed": "If that was alone, I wouldn't have. Fainted.",
+  "whisper": "if that was alone I wouldn't have checked out",
+  "whisper_listed": "if that was alone I wouldn't have reached out"
+ },
+ "day5_consultation02_007": {
+  "from": 3.31,
+  "to": 5.76,
+  "speaker": "doctor",
+  "said": "Any blood when you pass stool?",
+  "plain": "Any blood when you passed stool?",
+  "listed": "Any blood when you passed out?",
+  "whisper": "Any blood when you've passed stool?",
+  "whisper_listed": "Any blood when you've passed stool?"
+ },
+ "day2_consultation06_004": {
+  "from": 17.78,
+  "to": 20.1,
+  "speaker": "doctor",
+  "said": "Have you got history of anaphylaxis?",
+  "plain": "Have you got history of anal access?",
+  "listed": "Have you got history of anaphylaxis?",
+  "whisper": "Have you got a history of anaphylaxis?",
+  "whisper_listed": "have you got a history of anaphylaxis?"
+ },
+ "day5_consultation07_016": {
+  "from": 0,
+  "to": 6.83,
+  "speaker": "doctor",
+  "said": "um, or any shortness of breath, chest pain, then we certainly would need to speak to you again.",
+  "plain": "Or any short of breast pain, then we certainly would need to speak to you again.",
+  "listed": "Um or any shortness of breath, chest pain, then we certainly would need to speak to you again.",
+  "whisper": "or any shortness of breast, chest pain, then we certainly would need to speak to you again.",
+  "whisper_listed": "or any shortness of breath, chest pain, then we certainly would need to speak to you again."
+ },
+ "day1_consultation04_009": {
+  "from": 0,
+  "to": 5.71,
+  "speaker": "doctor",
+  "said": "When you say winded, do you feel, uh do you feel more short of breath would you say, on exertion?",
+  "plain": "When you say when did you feel uh do you feel more shorter breath would you say on exercise?",
+  "listed": "When you say winded, do you feel uh do you feel more shorter breath? Would you say on exercise?",
+  "whisper": "When you say winded, do you feel more shorter breath, would you say, on exactly?",
+  "whisper_listed": "When you say winded, do you feel more short of breath, would you say, on exercise?"
+ },
+ "day4_consultation02_011": {
+  "from": 22.08,
+  "to": 28.13,
+  "speaker": "patient",
+  "said": "I would say like, I get this like, feeling of, short , like, , short of breath, sometimes.",
+  "plain": "I would say like, I guess it's like feeling of short, like short breath. Okay. Sometimes.",
+  "listed": "I would say like, I guess it's like feeling of short, like short breath. Okay. Sometimes.",
+  "whisper": "I would say like, I guess it's like feeling of short breath. Okay. Sometimes.",
+  "whisper_listed": "I would say like, I guess it's like feeling of short, like short breath. Okay. Sometimes."
+ },
+ "day4_consultation09_015": {
+  "from": 0,
+  "to": 4.11,
+  "speaker": "doctor",
+  "said": "Sure. Yeah. OK, but you're not short of breath at rest at the moment?",
+  "plain": "Sure. Yeah, okay, but you're not sure of breath of rest at the moment.",
+  "listed": "Sure. Yeah, okay, but you're not sure breath of rest at the moment.",
+  "whisper": "Sure. Yeah. Okay. But you're not sure of breath of rest at the moment?",
+  "whisper_listed": "Sure. Yeah, okay, but you're not sure of breath of rest at the moment?"
+ },
+ "day5_consultation10_009": {
+  "from": 0,
+  "to": 4.7,
+  "speaker": "doctor",
+  "said": "No. Any, any nose bleeds, or coughing up any blood or anything?",
+  "plain": "Any nosebleeds or coffee up in your blood or anything?",
+  "listed": "Any nosebleeds or coffee up in your blood or anything?",
+  "whisper": "Any nosebleeds or cough you up, any blood or anything?",
+  "whisper_listed": "Any nosebleeds or cough you up, any blood or anything?"
+ },
+ "day2_consultation07_003": {
+  "from": 6.26,
+  "to": 13.68,
+  "speaker": "patient",
+  "said": "but, um, I'm pretty sweaty, um, short of breath, and it kind of feels like someone's sitting on my chest.",
+  "plain": "but um I'm pretty sweaty um short of breath and it kind of feels like someone's sitting on my chest.",
+  "listed": "but um I'm pretty sweaty um short of breath and it kind of feels like someone's sitting on my chest.",
+  "whisper": "but I'm pretty sweaty, short of breath, and it kind of feels like someone's sitting on my chest.",
+  "whisper_listed": "but I'm pretty sweaty, short of breath and it kind of feels like someone's sitting on my chest."
+ },
+ "day2_consultation06_002": {
+  "from": 2.62,
+  "to": 8.22,
+  "speaker": "patient",
+  "said": "yeah, as I say, I've got this difficulty breathing and potentially, um, there's a bit of swelling in my lips.",
+  "plain": "yeah, as I say, I've got this difficulty breathing and potentially, um, there's a bit of swelling in my lips",
+  "listed": "yeah as I say I've got this difficulty breathing and potentially, um there's a bit of swelling in my lips",
+  "whisper": "yeah, as I say, I've got this difficulty breathing and potentially there's a bit of swelling in my lips",
+  "whisper_listed": "yeah, as I say, I've got this difficulty breathing and potentially there's a bit of swelling in my lips"
+ },
+ "day3_consultation01_008": {
+  "from": 20.17,
+  "to": 25.98,
+  "speaker": "patient",
+  "said": "Yeah actually, I, I feel like I can't breathe that well right now.",
+  "plain": "Yeah actually I I feel like I can't breathe that well right now.",
+  "listed": "Yeah actually I I feel like I can't breathe that well right now.",
+  "whisper": "Yeah, actually, I feel like I can't breathe that well right now.",
+  "whisper_listed": "Yeah, actually I feel like I can't breathe that well right now"
+ },
+ "day3_consultation09_006": {
+  "from": 0,
+  "to": 5.35,
+  "speaker": "patient",
+  "said": "So, you know, I kind of hurt like my knuckles on my right hand. So that's been a little bit painful",
+  "plain": "So you know I kind of hurt like my knuckles on my right hand, so that's been a little bit painful",
+  "listed": "So you know I kind of hurt like my knuckles on my right hand, so that's been a little bit painful",
+  "whisper": "So, you know, I kind of hurt like my knuckles on my right hand. So that's been a little bit painful",
+  "whisper_listed": "So, you know, I kind of hurt like my knuckles on my right hand. So that's been a little bit painful"
+ },
+ "day1_consultation07_001": {
+  "from": 0.14,
+  "to": 4.62,
+  "speaker": "patient",
+  "said": "And I haven't been feeling well, for, a good few days, now",
+  "plain": "And I haven't been feeling well for a good few days now",
+  "listed": "And I haven't been feeling well for a good few days now",
+  "whisper": "And I haven't been doing well for a good few days now",
+  "whisper_listed": "and I haven't been doing well for a good few days now"
+ },
+ "day5_consultation06_016": {
+  "from": 4.55,
+  "to": 10.9,
+  "speaker": "doctor",
+  "said": "an infectious gastroenteritis that you've got, which is usually caused by a virus.",
+  "plain": "an infectious gastroenteritis that you've got, which is usually caused by a virus",
+  "listed": "an infectious gastroenteritis that you've got which is usually caused by a virus",
+  "whisper": "an infectious gastroenteritis that you've got, which is usually caused by a virus",
+  "whisper_listed": "an infectious gastroenteritis that you've got which is usually caused by a virus"
+ }
+}
