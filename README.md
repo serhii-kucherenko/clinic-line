@@ -33,7 +33,7 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 
 <!-- /numbers -->
 
-I set the limits of the check on these two lines, so they show that it can work, not that it works everywhere. The test on milder lines and other engines, with limits that can't change any more, is written down in [`CANT-HEAR.md`](measurements/CANT-HEAR.md) and still running.
+I set the limits of the check on the two Qwen rows, so those show that it can work, not that it works everywhere. Whisper is the first engine it hadn't seen, and it passed: the pass marks were written down first, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). The recordings are the same, though, only the engine is new. Milder bad lines, which the check hasn't seen either, are still being tested.
 
 ## A test you can run on your own engine
 
