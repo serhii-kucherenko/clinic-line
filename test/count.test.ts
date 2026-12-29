@@ -19,3 +19,15 @@ for (const name of ["primock57", "eka"].filter(hasSet))
     assert.deepEqual(twice, [ask_back.acted_on, ask_back.missed, ask_back.invented_acted_on]);
     assert.deepEqual([rows[2]!.asked, rows[2]!.askedInvented], [ask_back.asked_about, ask_back.invented_asked_about]);
   });
+
+test("the readme shows the same numbers", () => {
+  const readme = readFileSync(join(import.meta.dirname, "../README.md"), "utf8")
+    .replaceAll("*", "")
+    .replace(/ +/g, " ");
+  const { mentions, rows } = count(readSet("primock57"));
+  for (const row of rows) {
+    const line = readme.split("\n").find((l) => l.startsWith(`| ${row.name}, `) && l.includes(" of "));
+    assert.ok(line?.includes(`${row.acted + row.asked} of ${mentions}`), row.name);
+    assert.ok(line!.endsWith(`| ${row.invented} |`), row.name);
+  }
+});

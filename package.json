@@ -13,6 +13,7 @@
     "test": "node --test \"test/*.test.ts\"",
     "test:page": "node site/build.ts && node --test test/page.e2e.ts",
     "gate": "node suite/fetch.ts && node suite/gate.ts",
+    "pictures": "node site/build.ts && node docs/pictures.ts",
     "site": "node site/build.ts",
     "serve": "node site/build.ts && node site/serve.ts",
     "format": "prettier --write .",
