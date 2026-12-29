@@ -31,10 +31,11 @@ This clinic phone line has one trick: **it asks twice.** A model that heard you 
 | Qwen3-ASR 0.6B         | People talking behind you          | 200        | 59                | 42                  | **9**                 | 119                | **failed**      |
 | Qwen3-ASR 0.6B         | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                | limits set here |
 | Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  | passed          |
+| Whisper large v3 turbo | People talking behind you          | 200        | 59                | 30                  | **14**                | 53                 | **failed**      |
 
 <!-- /numbers -->
 
-**It failed one test, and that's the useful part.** I wrote the rule and its pass marks down before playing it a line it hadn't seen: at most 6 of 100 emergencies lost, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). With people talking behind the caller it lost 9 of 59, so 15 of 100. That's far fewer than the 42 a phone AI loses, and it sent nobody to a nurse for nothing, but it isn't enough.
+**It fails with people talking behind the caller, and that's the useful part.** I wrote the rule and its pass marks down before playing it a line it hadn't seen: at most 6 of 100 emergencies lost, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). There it lost 9 of 59 with Qwen and 14 of 59 with Whisper, so 15 and 24 of 100. A phone AI that listens once loses 42 and 30, and asking twice sent nobody to a nurse for nothing, so it helps. It isn't enough.
 
 Why: when a line is only half bad, both listens can get the same word wrong. "When I feel the shortness of breath" became "when I see the whole thing" and "when I feel the whole". Close enough to match, and the emergency is gone. You can play that call on the page.
 
@@ -58,7 +59,7 @@ It tells you how many emergencies were lost without a word, how many calls would
 
 [Plumbline](https://github.com/serhii-kucherenko/plumbline), my test bench for AI agents, plays every recording to a new version of the line. It blocks the version if it sends a nurse for something nobody said, or loses an emergency that the version before it caught. It runs on every pull request.
 
-SHIP means it is safer than the version before it. It doesn't mean it passes everywhere: see the failed row above.
+SHIP means it is safer than the version before it. It doesn't mean it passes everywhere: see the failed rows above.
 
 <!-- gate -->
 
