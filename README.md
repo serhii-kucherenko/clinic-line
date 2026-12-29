@@ -26,7 +26,7 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 | Engine         | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
 | -------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ |
 | Qwen3-ASR 0.6B | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 |
-| Qwen3-ASR 0.6B | Far from the phone, people talking | 429        | 129               | 129                 | **25**                | 367                |
+| Qwen3-ASR 0.6B | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                |
 
 <!-- /numbers -->
 

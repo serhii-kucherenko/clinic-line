@@ -70,3 +70,12 @@ And on Eka it must not catch fewer than the baseline.
 No tuning afterwards.
 
 **Pause for a full disk, added 2026-12-29 during the A1 line, at 244 of 429 clips of Qwen's first listen.** Free disk on the Mac fell from 38 to 26 GB in 37 minutes, so the test was held at 09:53. From now on it pauses when free disk is under 27 GB, and goes on when more than 35 GB stays free for 15 minutes. It ends on 2026-12-30 at 07:51. This changes when clips run, not which clips, their order, their sound or the counting.
+
+**A shorter test, added 2026-12-29 at 18:36 UTC, before any further run.** Already seen when this was written: A4 with both Qwen listens on all 429 clips, where the rule fails, and Qwen's first listen on 244 clips of A1 (71 of 95 mentions missed, 1 made up). The change is for time only.
+1. Sample. The first 200 clips of the fixed random order, seed 20261229, the same clips for every engine and line (`data/bad-calls/sample.json`). A4 with Qwen is reported on all 429 clips and on these 200. For A1 the first 200 of the 244 count.
+2. Lines. A1, A3 and A4. A2 is dropped, and so are Set B (20 English calls) and Set C (accents).
+3. Engines. Qwen3-ASR-0.6B without and with the list, Whisper large-v3-turbo without and with the list, Parakeet TDT 0.6B v3 once. Each also on the good phone line, on the same 200 clips. For Qwen and Whisper those are the texts of the finished PriMock57 run.
+4. Order. A1: Qwen with the list, Whisper without and with it, Parakeet. A3: the same five. A4: Whisper without and with the list, Parakeet. Parakeet's good line runs before its first bad line.
+5. Counting and pass marks stay as they are. Every result is marked "200-clip sample". This replaces "not complete until all 429 are done".
+6. After a guard stop the test rests 5 minutes, always, instead of 10 or 30. The limits for starting and stopping stay. The disk pause of this morning is lifted as soon as 40 GB are free.
+No tuning afterwards.

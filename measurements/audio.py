@@ -42,6 +42,10 @@ def in_order(clips, quality):
         clips = sorted(clips, key=lambda c: c["id"]); random.Random(20261229).shuffle(clips); return clips
     return sorted(clips, key=lambda c: (-c["seconds"], c["id"]))
 
+def sample(clips):
+    """The 200 clips of the shorter bad calls test: the first of the random order, in that order."""
+    return in_order(clips, "a1")[:200]
+
 def write_index(name, rows):
     tmp = CLIPS / f"{name}.jsonl.tmp"
     tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")

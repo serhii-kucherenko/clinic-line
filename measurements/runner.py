@@ -1,7 +1,7 @@
 """Works through queue.txt, one job at a time, only while the Mac has room. Started detached; see runner.log.
 
 A queue line is `kind | name | arguments for python`. Exit code 0: next line, 10: same line again, other: an error.
-After a guard stop it rests 10 minutes, after 5 stops in a row 30 minutes, then tries the same line again.
+After a guard stop it rests 5 minutes, then tries the same line again.
 Writes NO PROGRESS to events.log when nothing new was saved for 3 hours. Two errors in a row: the line is left.
 Under 27 GB of free disk it pauses, until more than 35 GB stay free for 15 minutes.
 Stops when a file named STOP appears, and after 24 hours. New lines may be added while it runs.
@@ -77,7 +77,7 @@ def main():
             if r["why"] == "STOP file": break
             if r["why"]:
                 stops[line] = stops.get(line, 0) + 1; keep()
-                minutes = 30 if stops[line] % 5 == 0 else 10
+                minutes = 5
                 say(f"stop {stops[line]} in a row, resting {minutes} minutes"); nap(minutes * 60)
             elif r["code"] in (0, 10):
                 stops[line] = errors[line] = 0; keep()
