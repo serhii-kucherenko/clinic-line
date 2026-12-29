@@ -1,0 +1,111 @@
+/** Opens the built page in a real browser. The speech model is a stand-in; the microphone plays a made-up sound. */
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { chromium, type Browser, type Page } from "playwright";
+
+const PORT = "4199";
+const root = join(import.meta.dirname, "..");
+const server = spawn(process.execPath, [join(root, "site/serve.ts")], { env: { ...process.env, PORT } });
+let browser: Browser;
+
+before(async () => {
+  await new Promise((ready) => server.stdout.once("data", ready));
+  browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+});
+after(async () => {
+  await browser?.close();
+  server.kill();
+});
+
+/** A library that "hears" the given pairs, one after the other. */
+const library = (heard: [string, string][]) => `
+  const lines = ${JSON.stringify(heard.flat())}; let at = 0;
+  const processor = async (sound) => { if (!(sound instanceof Float32Array) || sound.length < 1600) throw new Error("no sound"); return { input_features: {} }; };
+  processor.tokenizer = { encode: () => [7, 8], decode: () => lines[at++] };
+  export const AutoProcessor = { from_pretrained: async () => processor };
+  export const WhisperForConditionalGeneration = { from_pretrained: async () => ({
+    generation_config: { decoder_start_token_id: 1, no_timestamps_token_id: 2, prev_sot_token_id: 3 },
+    generate: async ({ decoder_input_ids }) => {
+      const want = at % 2 ? "3,7,8,1,2" : "1,2";
+      if (String(decoder_input_ids) !== want) throw new Error("wrong start: " + decoder_input_ids);
+      return [{ tolist: () => [...decoder_input_ids, 9] }];
+    },
+  }) };`;
+
+async function open(heard?: [string, string][]): Promise<{ page: Page; errors: string[] }> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await context.route("https://cdn.jsdelivr.net/**", (route) =>
+    heard
+      ? route.fulfill({
+          contentType: "text/javascript",
+          headers: { "access-control-allow-origin": "*" },
+          body: library(heard),
+        })
+      : route.abort(),
+  );
+  await page.goto(`http://localhost:${PORT}/`);
+  return { page, errors };
+}
+
+test("the first screen shows the false alarm and the question", async () => {
+  const { page, errors } = await open();
+  const slips = page.locator(".slip");
+  assert.equal(await slips.count(), 3);
+  assert.match(await slips.nth(1).innerText(), /FALSE ALARM/);
+  assert.match(await slips.nth(2).innerText(), /Did you say/);
+  await page.click("#play");
+  await page.waitForFunction(() => document.getElementById("play-word")!.textContent === "Play it again", undefined, {
+    timeout: 20_000,
+  });
+  assert.deepEqual(errors, []);
+});
+
+test("a typed call reaches a nurse, or books a visit", async () => {
+  const { page, errors } = await open();
+  await page.fill("#words", "I've had chest pain since this morning");
+  await page.press("#words", "Enter");
+  assert.match(await page.locator("#talk").innerText(), /Nurse, now: chest pain/);
+  await page.fill("#words", "<b>I need</b> new glasses");
+  await page.press("#words", "Enter");
+  const talk = await page.locator("#talk").innerText();
+  assert.match(talk, /Visit booked/);
+  assert.match(talk, /<b>I need<\/b>/);
+  assert.doesNotMatch(talk, /chest pain/);
+  assert.deepEqual(errors, []);
+});
+
+test("a spoken call is heard twice, asked about, and settled", async () => {
+  const { page, errors } = await open([
+    ["a tummy pain", "a chest pain"],
+    ["No, tummy", "No, tummy"],
+  ]);
+  await page.click("#mic");
+  await page.waitForFunction(() => document.getElementById("mic")!.textContent === "Call again", undefined, {
+    timeout: 90_000,
+  });
+  const talk = await page.locator("#talk").innerText();
+  assert.match(talk, /Without the list: a tummy pain/);
+  assert.match(talk, /Did you say you have chest pain\?/);
+  assert.match(talk, /Visit booked/);
+  assert.deepEqual(errors, []);
+});
+
+test("if the model can't load, the page says so and typing still works", async () => {
+  const { page } = await open();
+  await page.click("#mic");
+  await page.waitForFunction(() => /didn't load/.test(document.getElementById("mic-note")!.textContent!), undefined, {
+    timeout: 20_000,
+  });
+  assert.equal(await page.locator("#mic").isEnabled(), true);
+});
+
+test("nothing is wider than a small phone", async () => {
+  const { page } = await open();
+  await page.setViewportSize({ width: 360, height: 740 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
+});

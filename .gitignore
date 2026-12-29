@@ -1,3 +1,7 @@
 node_modules/
 dist/
+runs/
+.plumbline/
+suite/bar.json
 .DS_Store
+__pycache__/

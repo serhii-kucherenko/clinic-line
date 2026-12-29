@@ -9,14 +9,20 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "node suite/fetch.ts && tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
+    "test:page": "node site/build.ts && node --test test/page.e2e.ts",
+    "gate": "node suite/fetch.ts && node suite/gate.ts",
     "site": "node site/build.ts",
     "serve": "node site/build.ts && node site/serve.ts",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/nanum-pen-script": "^6.0.0",
     "@types/node": "^26.6.12",
+    "playwright": "^1.63.0",
     "prettier": "3.10.3",
     "typescript": "^7.1.2"
   }

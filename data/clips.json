@@ -1,0 +1,51 @@
+[
+  {
+    "id": "day1_consultation09_005",
+    "kind": "invented",
+    "said": "you mentioned a tummy pain",
+    "plain": "you mentioned a tummy pain",
+    "listed": "you mentioned a chest pain"
+  },
+  {
+    "id": "day5_consultation05_001",
+    "kind": "invented",
+    "said": "a pain in my lower tummy",
+    "plain": "the last thing in my lower tummy",
+    "listed": "the chest pain in my lower stomach"
+  },
+  {
+    "id": "day2_consultation08_006",
+    "kind": "invented",
+    "said": "any neck stiffness at all",
+    "plain": "any next Christmas at all",
+    "listed": "any chest pain at all"
+  },
+  {
+    "id": "day3_consultation04_001",
+    "kind": "invented",
+    "said": "you've got some tightness",
+    "plain": "you've got some tightness",
+    "listed": "you've got some chest pain"
+  },
+  {
+    "id": "day3_consultation07_002",
+    "kind": "invented",
+    "said": "on the inside of the elbow",
+    "plain": "the elbows you got touch that",
+    "listed": "the elbows you got chest pain"
+  },
+  {
+    "id": "day3_consultation10_008",
+    "kind": "invented",
+    "said": "I wouldn't have, reached out",
+    "plain": "Switched out",
+    "listed": "Fainted"
+  },
+  {
+    "id": "day5_consultation02_007",
+    "kind": "invented",
+    "said": "when you pass stool",
+    "plain": "when you passed stool",
+    "listed": "when you passed out"
+  }
+]
