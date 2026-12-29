@@ -15,7 +15,11 @@ for (const file of ["src/symptoms.ts", "src/line.ts", "site/page.ts", "site/ears
   await writeFile(out, stripTypeScriptTypes(await read(file)).replace(/(from ["']\.[^"']+)\.ts/g, "$1.js"));
 }
 const json = async (name: string) => JSON.parse(await read(`data/${name}.json`));
-const data = JSON.stringify({ clips: await json("clips"), gate: await json("gate"), ...(await json("summary")) });
+const data = JSON.stringify({
+  clips: await json("clips"),
+  gate: existsSync(join(root, "data/gate.json")) ? await json("gate") : [],
+  ...(await json("summary")),
+});
 // "<" is written as an escape so no text in the data can close the script tag.
 await writeFile(
   join(dist, "index.html"),
