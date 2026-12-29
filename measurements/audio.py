@@ -1,5 +1,5 @@
 """Audio in and out. All arrays are 16 kHz mono float32."""
-import json, pathlib, subprocess, tempfile
+import json, pathlib, random, subprocess, tempfile
 import numpy as np, soundfile as sf
 
 ROOT = pathlib.Path(__file__).parent
@@ -27,11 +27,20 @@ def phone(x):
         return sf.read(f"{d}/o.wav", dtype="float32")[0]
 
 def read(clip, quality="clean"):
+    if quality in ("a1", "a2", "a3", "a4"):
+        from bad_calls import damage
+        return damage(clip, quality)
     x = sf.read(ROOT / clip["audio"], dtype="float32")[0]
     return phone(x) if quality == "phone" else x
 
 def index(name):
     return [json.loads(l) for l in open(CLIPS / f"{name}.jsonl", encoding="utf-8")]
+
+def in_order(clips, quality):
+    """The order in which every engine takes the clips. The milder bad lines: one random order, so that a part is a fair sample."""
+    if quality in ("a1", "a2", "a3"):
+        clips = sorted(clips, key=lambda c: c["id"]); random.Random(20261229).shuffle(clips); return clips
+    return sorted(clips, key=lambda c: (-c["seconds"], c["id"]))
 
 def write_index(name, rows):
     tmp = CLIPS / f"{name}.jsonl.tmp"

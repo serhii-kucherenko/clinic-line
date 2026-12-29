@@ -1,33 +1,71 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { hasSet, readSet } from "../data/sets.ts";
-import { count } from "../src/count.ts";
+import { fresh } from "../docs/numbers.ts";
+import { readSet, results, SETS } from "../data/sets.ts";
+import { came, COMMON, deaf } from "../src/count.ts";
+import { judge } from "../src/line.ts";
+import { mentions } from "../src/symptoms.ts";
+
+const root = join(import.meta.dirname, "..");
+const python = (code: string) =>
+  JSON.parse(
+    execFileSync("python3", ["-c", code], { cwd: join(root, "measurements"), encoding: "utf8", maxBuffer: 1e9 }),
+  );
 
 // The measurements were counted by a Python script on another computer. Counting again here has to give the same.
-const raw = JSON.parse(readFileSync(join(import.meta.dirname, "../data/summary-raw.json"), "utf8")).sets;
+test("the worst line's counts match the measurements", () => {
+  const counted = JSON.parse(readFileSync(join(root, "data/heard/a4-counts.json"), "utf8"));
+  const set = readSet("a4", "qwen");
+  const { confident, short, nothing, clips_judged } = counted.engines["1_qwen"];
+  const { judged, deaf: lost, madeUp } = deaf(set);
+  assert.deepEqual([judged, lost, madeUp], [clips_judged, confident + short + nothing, confident]);
+  let missed = 0;
+  for (const r of set)
+    for (const s of mentions(r.said)) if (!mentions(r.plain).has(s) && !mentions(r.listed).has(s)) missed++;
+  assert.equal(missed, counted.ask_back_qwen.ask_back.missed);
+});
 
-for (const name of ["primock57", "eka"].filter(hasSet))
-  test(`${name}: the page's numbers match the measurements`, () => {
-    const { clips, mentions, rows } = count(readSet(name));
-    const { ask_back, plain_alone, listed_alone } = raw[name].ask_back;
-    assert.deepEqual([clips, mentions], [raw[name].ask_back.clips, raw[name].ask_back.mentions]);
-    const [plain, listed, twice] = rows.map((r) => [r.acted, r.missed, r.invented]);
-    assert.deepEqual(plain, [plain_alone.acted_on, plain_alone.missed, plain_alone.invented_acted_on]);
-    assert.deepEqual(listed, [listed_alone.acted_on, listed_alone.missed, listed_alone.invented_acted_on]);
-    assert.deepEqual(twice, [ask_back.acted_on, ask_back.missed, ask_back.invented_acted_on]);
-    assert.deepEqual([rows[2]!.asked, rows[2]!.askedInvented], [ask_back.asked_about, ask_back.invented_asked_about]);
-  });
+test("the words that don't count are the same as in the measurements", () => {
+  assert.deepEqual(python("import json, made_up; print(json.dumps(sorted(made_up.COMMON)))"), [...COMMON].sort());
+});
 
-test("the readme shows the same numbers", () => {
-  const readme = readFileSync(join(import.meta.dirname, "../README.md"), "utf8")
-    .replaceAll("*", "")
-    .replace(/ +/g, " ");
-  const { mentions, rows } = count(readSet("primock57"));
-  for (const row of rows) {
-    const line = readme.split("\n").find((l) => l.startsWith(`| ${row.name}, `) && l.includes(" of "));
-    assert.ok(line?.includes(`${row.acted + row.asked} of ${mentions}`), row.name);
-    assert.ok(line!.endsWith(`| ${row.invented} |`), row.name);
-  }
+test("text without the words that were said", () => {
+  const said = "I have had a sharp pain in my stomach since Tuesday and vomited twice";
+  assert.equal(came(said, said), "heard");
+  assert.equal(came(said, "I need to take the medicine."), "made up");
+  for (const thin of ["Yeah.", "", "Um.", "[inaudible]"]) assert.equal(came(said, thin), "thin");
+  assert.equal(came("Yeah, okay.", "x"), undefined);
+});
+
+test("every recording ends up in exactly one place", () => {
+  for (const r of results())
+    for (const row of r.rows) {
+      assert.equal(row.nurse + row.again + row.lost, r.emergencies);
+      assert.equal(row.alarm + row.againNone + row.visit, r.clips - r.emergencies);
+    }
+});
+
+test("the line never sends a nurse where neither single listen would", () => {
+  for (const { line, engine } of SETS)
+    for (const r of readSet(line, engine))
+      for (const s of judge(r, mentions).sure) assert.ok(mentions(r.plain).has(s) && mentions(r.listed).has(s));
+});
+
+test("the calls on the page are in the measurements, word for word", () => {
+  const calls = JSON.parse(readFileSync(join(root, "data/calls.json"), "utf8"));
+  for (const call of calls)
+    for (const [line, heard] of Object.entries(call.lines) as ["good" | "a4", { plain: string; listed: string }][]) {
+      const r = readSet(line, "qwen").find((x) => x.id === call.id)!;
+      assert.deepEqual([heard.plain, heard.listed], [r.plain, r.listed], `${call.id} ${line}`);
+      assert.ok(existsSync(join(root, `data/calls/${call.id}-${line}.mp3`)));
+    }
+});
+
+test("the readme has the newest numbers", () => {
+  const cells = (text: string) => text.replace(/ +/g, " ").replace(/-{3,}/g, "---");
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  assert.equal(cells(readme), cells(fresh(readme)));
 });

@@ -1,6 +1,7 @@
-import { Call, GREETING, recording, weigh, type Step, type Turn } from "../src/line.ts";
-import type { count } from "../src/count.ts";
+import { Call, GREETING, recording, type Step, type Turn } from "../src/line.ts";
+import type { Result } from "../data/sets.ts";
 import { found } from "../src/symptoms.ts";
+import { LINES, type Line } from "./damage.ts";
 import { Ears } from "./ears.ts";
 
 // Lets the speech model use more than one processor core. The page has to load once more for that,
@@ -11,22 +12,26 @@ if ("serviceWorker" in navigator && !crossOriginIsolated && !sessionStorage.getI
   navigator.serviceWorker.register("cores.js").catch(() => undefined);
 }
 
-interface Clip {
-  id: string;
-  group: string;
-  label: string;
-  emergency: boolean;
-  speaker: "doctor" | "patient" | null;
-  said: string;
+interface Heard {
   plain: string;
   listed: string;
   audio: string;
+}
+interface Example {
+  id: string;
+  label: string;
+  /** Where the part shown on the page begins, in seconds. */
+  start: number;
   seconds: number;
+  said: string;
+  emergency: boolean;
+  shows: "plain" | "listed";
+  lines: Partial<Record<Line, Heard>>;
 }
 interface Data {
-  gate: { line: string; verdict: string; invented: number; lost: number }[];
-  clips: Clip[];
-  sets: ({ name: string } & ReturnType<typeof count>)[];
+  calls: Example[];
+  results: Result[];
+  gate: { version: string; verdict: string; lost: number; alarms: number }[];
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -59,106 +64,149 @@ function written(text: string): Node[] {
 
 const BOXES: [Step, string][] = [
   ["nurse", "Nurse, now"],
-  ["ask", "Ask the caller"],
+  ["repeat", "Say it again"],
   ["visit", "Book a visit"],
 ];
 
-function slip(title: string, note: string, wrote: string, step: Step, stamp: [string, string, boolean]): HTMLElement {
-  const text = el("p", "wrote");
-  text.append(...written(wrote));
-  const boxes = el("ul", "boxes", ...BOXES.map(([name, label]) => el("li", name === step ? "yes" : "", label)));
-  return el(
-    "article",
-    "slip",
-    el("header", "", el("b", "", title), el("span", "", note)),
-    text,
-    boxes,
-    el("div", `stamp${stamp[2] ? " good" : ""}`, stamp[0], el("small", "", stamp[1])),
-  );
+type Stamp = [text: string, note: string, good: boolean];
+function slip(title: string, note: string, wrote: Node[], step?: Step, stamp?: Stamp): HTMLElement {
+  const text = el("div", "wrote");
+  text.append(...wrote);
+  const node = el("article", "slip", el("header", "", el("b", "", title), el("span", "", note)), text);
+  if (step)
+    node.append(el("ul", "boxes", ...BOXES.map(([name, label]) => el("li", name === step ? "yes" : "", label))));
+  if (stamp) node.append(el("div", `stamp${stamp[2] ? " good" : ""}`, stamp[0], el("small", "", stamp[1])));
+  return node;
 }
 
-let clip = data.clips[0]!;
-const audio = $<HTMLAudioElement>("audio");
+/** The first words of a long text, so a slip stays a slip. */
+function short(text: string, most: number): string {
+  const words = text.trim().split(/\s+/);
+  return words.length <= most ? words.join(" ") : `${words.slice(0, most).join(" ")} ...`;
+}
+/** From the sentence with the emergency on, when the text is long. */
+function shown(text: string, most: number): string {
+  const hit = found(text);
+  if (!hit || text.split(/\s+/).length <= most) return short(text, most);
+  return short(text.slice(Math.max(0, text.slice(0, hit.from).search(/[^.?!]*$/))), most);
+}
+
+let example = data.calls[0]!;
+let line: Line = "a4";
+const sound: Partial<Record<Line, HTMLAudioElement>> = {};
 
 /** What a line that trusts a single listen would do. */
 const alone = (text: string): Turn => new Call().hear({ plain: text, listed: text });
 
-function verdict(step: Step, { emergency }: Clip): [string, string, boolean] {
-  if (step === "ask") return ["ASKS", "before it acts", true];
-  if (emergency) return step === "nurse" ? ["RIGHT", "real emergency", true] : ["MISSED", "real emergency", false];
-  return step === "nurse" ? ["FALSE ALARM", "nobody said that", false] : ["RIGHT", "no emergency", true];
+function verdict(step: Step, emergency: boolean): Stamp {
+  if (step === "nurse")
+    return emergency ? ["HEARD IT", "a real emergency", true] : ["FALSE ALARM", "nobody said that", false];
+  return emergency ? ["LOST", "and nobody knows", false] : ["HEARD IT", "no emergency", true];
 }
 
-function show(next: Clip): void {
-  stop();
-  clip = next;
-  // The transcript has loose commas where a speaker hesitates.
-  $("said").textContent = clip.said.replace(/\s*,(?:\s*,)*/g, ",");
-  $("who").textContent = clip.speaker ? `The ${clip.speaker} said` : "What was said";
-  const plain = alone(clip.plain);
-  const listed = alone(clip.listed);
-  const ours = new Call().hear(clip);
-  const third = slip("Clinic line", "Listens both ways, then compares", ours.say, ours.step, verdict(ours.step, clip));
-  third.classList.add("ours");
-  $("slips").replaceChildren(
-    slip("Phone AI", "No word list", clip.plain, plain.step, verdict(plain.step, clip)),
-    slip("Phone AI + emergency word list", "The usual fix", clip.listed, listed.step, verdict(listed.step, clip)),
-    third,
+function slips(): HTMLElement[] {
+  const heard = example.lines[line]!;
+  const wrote = heard[example.shows];
+  // A phone AI that trusts one listen has no "I can't hear you": anything that isn't an emergency is a visit.
+  const step: Step = alone(wrote).step === "nurse" ? "nurse" : "visit";
+  const ours = new Call().hear({ ...heard, seconds: example.seconds });
+  const two = el(
+    "div",
+    "twice",
+    el("p", "", "1. ", ...written(shown(heard.plain, 8))),
+    el("p", "", "2. ", ...written(shown(heard.listed, 8))),
   );
-  for (const b of $("clips").querySelectorAll("button"))
-    b.setAttribute("aria-pressed", String(b.dataset.id === clip.id));
-  audio.src = clip.audio;
+  const stamp: Stamp =
+    ours.step === "repeat" ? ["TELLS YOU", "before it's too late", true] : verdict(ours.step, example.emergency);
+  const last = slip("The clinic line", "Same AI, asked twice", [two], ours.step, stamp);
+  last.classList.add("ours");
+  const first = slip("On the call", "What was really said", written(example.said));
+  first.classList.add("real");
+  return [
+    first,
+    slip(
+      "Phone AI",
+      example.shows === "listed" ? "With an emergency word list" : "What it wrote down",
+      written(shown(wrote, 15)),
+      step,
+      verdict(step, example.emergency),
+    ),
+    last,
+  ];
 }
 
-let timers: ReturnType<typeof setTimeout>[] = [];
-function stop(): void {
-  timers.forEach(clearTimeout);
-  timers = [];
-  audio.pause();
+function draw(land = false): void {
+  const nodes = slips();
+  if (land) nodes.slice(1).forEach((n) => n.classList.add("land"));
+  $("slips").replaceChildren(...nodes);
+  for (const b of $("lines").querySelectorAll("button"))
+    b.setAttribute("aria-pressed", String(b.dataset.line === line));
+  for (const b of $("clips").querySelectorAll("button"))
+    b.setAttribute("aria-pressed", String(b.dataset.id === example.id));
+}
+
+const playing = () => document.body.classList.contains("playing");
+function stop(word = "Play the call"): void {
+  Object.values(sound).forEach((a) => a.pause());
   hush();
   document.body.classList.remove("playing");
-  $("play-word").textContent = "Play the recording";
-  for (const s of $("slips").children) s.classList.remove("wait");
+  $("play-word").textContent = word;
 }
 
-/** Write the slips while the recording plays, then stamp them one after the other. */
-async function play(): Promise<void> {
-  if (document.body.classList.contains("playing")) return stop();
+function show(next: Example): void {
   stop();
-  document.body.classList.add("playing");
-  $("play-word").textContent = "Stop";
-  const slips = [...$("slips").children] as HTMLElement[];
-  if (!still.matches) slips.forEach((s) => s.classList.add("wait"));
-  audio.currentTime = 0;
+  example = next;
+  if (!example.lines[line]) line = "a4";
+  for (const name of Object.keys(LINES) as Line[]) {
+    const heard = example.lines[name];
+    if (!heard) {
+      delete sound[name];
+      continue;
+    }
+    const audio = (sound[name] ??= new Audio());
+    audio.preload = "none";
+    audio.src = heard.audio;
+    audio.onended = () => stop("Play it again");
+  }
+  $("lines").replaceChildren(
+    ...(Object.keys(LINES) as Line[])
+      .filter((name) => example.lines[name])
+      .map((name) => {
+        const b = el("button", "", LINES[name]) as HTMLButtonElement;
+        b.type = "button";
+        b.dataset.line = name;
+        b.addEventListener("click", () => void change(name));
+        return b;
+      }),
+  );
+  draw();
+}
+
+/** Change the line in the middle of the call: the same second goes on, only better or worse. */
+async function change(name: Line): Promise<void> {
+  const at = playing() ? sound[line]!.currentTime : undefined;
+  sound[line]!.pause();
+  line = name;
+  draw(!still.matches);
+  if (at !== undefined) await from(at);
+}
+async function from(second: number): Promise<void> {
+  const audio = sound[line]!;
+  audio.currentTime = second;
   await audio.play().catch(() => undefined);
-  const seconds = Number.isFinite(audio.duration) ? audio.duration : clip.seconds;
-  const at = (s: number, run: () => void) => timers.push(setTimeout(run, s * 1000));
-  const write = (s: HTMLElement, from: number, over: number) => {
-    const words = [...s.querySelectorAll(".wrote i")];
-    words.forEach((w, i) => at(from + (over * (i + 1)) / words.length, () => w.classList.add("on")));
-  };
-  const land = (s: HTMLElement) => {
-    s.classList.remove("wait");
-    s.classList.add("land");
-  };
-  write(slips[0]!, 0, seconds);
-  write(slips[1]!, 0, seconds);
-  at(seconds + 0.3, () => land(slips[0]!));
-  at(seconds + 0.9, () => land(slips[1]!));
-  write(slips[2]!, seconds + 1.4, 1.2);
-  at(seconds + 1.4, () => say(new Call().hear(clip).say));
-  at(seconds + 3, () => {
-    land(slips[2]!);
-    document.body.classList.remove("playing");
-    $("play-word").textContent = "Play it again";
-  });
+}
+async function play(): Promise<void> {
+  if (playing()) return stop();
+  stop("Stop");
+  document.body.classList.add("playing");
+  await from(example.start);
 }
 
 // One player for every sentence, because some browsers only let a player speak that a click has started.
-const line = new Audio();
+const voice = new Audio();
 let finish: () => void = () => undefined;
 function hush(): void {
-  line.pause();
+  voice.pause();
   window.speechSynthesis?.cancel();
   finish();
 }
@@ -167,9 +215,9 @@ function say(text: string): Promise<void> {
   hush();
   return new Promise((done) => {
     finish = done;
-    line.onended = line.onerror = () => done();
-    line.src = `voice/${recording(text)}`;
-    line.play().catch((error: unknown) => {
+    voice.onended = voice.onerror = () => done();
+    voice.src = `voice/${recording(text)}`;
+    voice.play().catch((error: unknown) => {
       // Stopped, or another sentence took over: nothing left to read.
       if (error instanceof DOMException && error.name === "AbortError") return;
       readAloud(text).then(done);
@@ -190,8 +238,8 @@ function readAloud(text: string): Promise<void> {
 }
 
 $("play").addEventListener("click", play);
-for (const [group, clips] of Map.groupBy(data.clips, (c) => c.group)) {
-  const buttons = clips.map((c) => {
+$("clips").append(
+  ...data.calls.map((c) => {
     const b = el("button", "", c.label) as HTMLButtonElement;
     b.type = "button";
     b.dataset.id = c.id;
@@ -200,64 +248,97 @@ for (const [group, clips] of Map.groupBy(data.clips, (c) => c.group)) {
       void play();
     });
     return b;
-  });
-  $("clips").append(el("div", "group", el("p", "", group), el("div", "", ...buttons)));
-}
-show(clip);
+  }),
+);
+show(example);
 
 // The numbers.
-for (const set of data.sets) {
-  const pct = (n: number) => `${(100 * n) / set.mentions}%`;
-  const rows = set.rows.map((r) => {
-    const bar = el(
+const ENGINES: Record<string, string> = {
+  qwen: "Qwen3-ASR 0.6B",
+  whisper: "Whisper large v3 turbo",
+  parakeet: "Parakeet TDT 0.6B v3",
+};
+const bad = data.results.filter((r) => r.line !== "good" && r.rows.length === 3);
+const total = (pick: (r: Result) => number) => bad.reduce((n, r) => n + pick(r), 0);
+$("proof-title").textContent =
+  `${total((r) => r.rows[0]!.lost)} emergencies lost without a word. Asked twice, ${total((r) => r.rows[2]!.lost)}.`;
+$("proof-lead").textContent =
+  `The same recorded calls, played to free speech models over lines that get worse. Each bar is every call with an emergency in it: where did it end up?`;
+$("results").append(
+  el(
+    "p",
+    "key",
+    el("span", "", el("i", "nurse"), "Reached a nurse"),
+    el("span", "", el("i", "told"), "The line said it can't hear"),
+    el("span", "", el("i", "lost"), "Booked as a normal visit"),
+  ),
+);
+for (const [engine, results] of Map.groupBy(data.results, (r) => r.engine)) {
+  const bar = (label: string, all: number, parts: [string, number][]) =>
+    el(
       "div",
-      "bar",
-      el("i", "", `${r.acted + r.asked} of ${set.mentions} caught${r.asked ? `, ${r.asked} by asking` : ""}`),
-    );
-    (bar.firstChild as HTMLElement).style.width = pct(r.acted);
-    const asked = el("i", "q");
-    asked.style.width = pct(r.asked);
-    bar.append(asked);
-    return el(
-      "div",
-      "row",
-      el("div", "", el("b", "", r.name), el("span", "", r.note)),
-      bar,
+      "measure",
+      el("span", "", label),
       el(
         "div",
-        `false${r.invented > 3 ? " bad" : ""}`,
-        el("strong", "", String(r.invented)),
-        el(
-          "span",
-          "",
-          r.askedInvented ? `false alarms, ${r.askedInvented} more stopped by a question` : "false alarms",
-        ),
+        "bar",
+        ...parts
+          .filter(([, n]) => n)
+          .map(([kind, n]) => {
+            const part = el("i", kind, String(n));
+            part.style.flexGrow = String(n);
+            return part;
+          }),
       ),
     );
-  });
-  $("sets").append(
+  $("results").append(
     el(
       "div",
       "set",
-      el("h3", "", `${set.name}: ${set.sessions} consultations, ${set.clips.toLocaleString("en")} recordings`),
-      ...rows,
+      el("h3", "", ENGINES[engine] ?? engine),
+      ...results.map((r) => {
+        const [plain, , ours] = r.rows;
+        const bars = [
+          bar("Phone AI", r.emergencies, [
+            ["nurse", plain!.nurse],
+            ["lost", plain!.lost],
+          ]),
+        ];
+        if (ours)
+          bars.push(
+            bar("Asked twice", r.emergencies, [
+              ["nurse", ours.nurse],
+              ["told", ours.again],
+              ["lost", ours.lost],
+            ]),
+          );
+        return el(
+          "div",
+          "row",
+          el("div", "", el("b", "", LINES[r.line]), el("span", "", `${r.clips.toLocaleString("en")} recordings`)),
+          el("div", "", ...bars),
+        );
+      }),
     ),
   );
 }
-const main = data.sets.at(-1)!;
-$("proof-lead").textContent =
-  `${main.sessions} recorded practice consultations, ${main.mentions} emergency symptoms, phone quality. All three rows use the same small speech model.`;
-const NAMES: Record<string, string> = { listed: "Phone AI + word list", twice: "Clinic line" };
+const NAMES: Record<string, string> = { plain: "Phone AI", listed: "Phone AI + word list", line: "Asked twice" };
 for (const g of data.gate) {
-  const why = g.invented
-    ? `Sent a nurse for ${g.invented} emergencies nobody mentioned`
-    : `No false alarms, and nothing the old version caught was lost`;
-  const ship = g.verdict === "SHIP";
+  const why = [
+    g.lost ? `${g.lost} emergencies lost that the plain AI caught` : "",
+    g.alarms ? `${g.alarms} calls sent to a nurse for nothing` : "",
+  ].filter(Boolean);
   $("verdicts").append(
     el(
       "div",
-      ship ? "ship" : "",
-      el("p", "", el("b", "", NAMES[g.line] ?? g.line), document.createElement("br"), why),
+      g.verdict === "SHIP" ? "ship" : "",
+      el(
+        "p",
+        "",
+        el("b", "", NAMES[g.version] ?? g.version),
+        document.createElement("br"),
+        why.join(", ") || "No false alarms, and it lost nothing that was caught before",
+      ),
       el("strong", "", g.verdict),
     ),
   );
@@ -274,43 +355,57 @@ const add = (...items: HTMLElement[]) => {
   talk.append(...items);
   if (started) talk.lastElementChild?.scrollIntoView({ block: "nearest" });
 };
-const greet = (text = "Clinic line. Tell me what's wrong, in your own words.") => {
+const greet = () => {
   call = new Call();
-  talk.replaceChildren(el("li", "line", text));
+  talk.replaceChildren(el("li", "line", GREETING));
+};
+const ENDS: Partial<Record<Step, string>> = {
+  nurse: "Nurse, now",
+  person: "A person takes the call",
+  visit: "Visit booked",
 };
 
-const you = (words: string) => add(el("li", "you", words || "(nothing heard)"));
-
-async function turn(plain: string, listed: string): Promise<Turn> {
-  const w = weigh({ plain, listed });
-  if (plain !== listed || w.unsure.length) {
-    const line = (label: string, text: string) => el("div", "", `${label}: `, ...written(text || "nothing"));
-    add(el("li", "two", line("Without the list", plain), line("With the list", listed)));
+function you(words: string, file?: Blob): void {
+  const item = el("li", "you", words || "(nothing heard)");
+  if (file) {
+    const b = el("button", "again", "Play what it heard") as HTMLButtonElement;
+    b.type = "button";
+    const url = URL.createObjectURL(file);
+    b.addEventListener("click", () => void new Audio(url).play());
+    item.append(b);
   }
-  const reply = call.hear({ plain, listed });
-  add(el("li", "line", reply.say));
-  if (reply.step === "nurse" || reply.step === "visit")
-    add(
-      el(
-        "li",
-        `end ${reply.step}`,
-        reply.step === "nurse"
-          ? `Nurse, now${reply.about.length ? `: ${reply.about.join(", ")}` : ""}`
-          : "Visit booked",
-      ),
-    );
-  return reply;
+  add(item);
 }
 
-// An example until the visitor starts a call of their own.
+function turn(heard: { plain: string; listed: string; seconds?: number }): Turn {
+  const reply = call.hear(heard);
+  if (heard.plain !== heard.listed || reply.doubt) {
+    const wrote = (label: string, text: string) => el("div", "", `${label}: `, ...written(text || "nothing"));
+    const why = reply.doubt ? [el("b", "", `${reply.doubt[0]!.toUpperCase()}${reply.doubt.slice(1)}`)] : [];
+    add(el("li", "two", wrote("First time", heard.plain), wrote("Second time", heard.listed), ...why));
+  }
+  add(el("li", "line", reply.say));
+  const end = ENDS[reply.step];
+  if (end) add(el("li", `end ${reply.step}`, end + (reply.about.length ? `: ${reply.about.join(", ")}` : "")));
+  return reply;
+}
+const ended = (reply: Turn) => reply.step !== "repeat";
+
+const LINE_NOW = () => ($("break").querySelector("input:checked") as HTMLInputElement).value as Line;
+for (const [name, label] of Object.entries(LINES)) {
+  const input = el("input") as HTMLInputElement;
+  Object.assign(input, { type: "radio", name: "line", value: name, checked: name === "a1" });
+  $("break").append(el("label", "", input, label));
+}
+
+// An example until the visitor starts a call of their own. The words are from a real test recording.
 greet();
-you("I passed stool and felt odd");
-await turn("I passed stool and felt odd", "I passed out and felt odd");
-you("No, I said stool");
-await turn("No, I said stool", "No, I said stool");
+const sample = data.calls[0]!.lines.a4!;
+you(sample.plain);
+turn({ ...sample, seconds: data.calls[0]!.seconds });
 talk.prepend(el("li", "small", "Example call"));
 let over = true;
-$<HTMLFormElement>("typed").addEventListener("submit", async (event) => {
+$<HTMLFormElement>("typed").addEventListener("submit", (event) => {
   event.preventDefault();
   const input = $<HTMLInputElement>("words");
   const text = input.value.trim();
@@ -319,8 +414,7 @@ $<HTMLFormElement>("typed").addEventListener("submit", async (event) => {
   if (over) greet();
   input.value = "";
   you(text);
-  const reply = await turn(text, text);
-  over = reply.step === "nurse" || reply.step === "visit";
+  over = ended(turn({ plain: text, listed: text }));
 });
 
 mic.addEventListener("click", async () => {
@@ -334,17 +428,18 @@ mic.addEventListener("click", async () => {
     await say(GREETING);
     while (!over) {
       mic.textContent = "Listening";
-      let shown = false;
-      const { plain, listed } = await ears.listen(
+      let written = false;
+      const heard = await ears.listen(
+        LINE_NOW,
         () => (mic.textContent = "Listening twice"),
-        (words) => {
-          you(words);
-          shown = true;
+        (words, file) => {
+          you(words, file);
+          written = true;
         },
       );
-      if (!shown) you(plain);
-      const reply = await turn(plain, listed);
-      over = reply.step === "nurse" || reply.step === "visit";
+      if (!written) you(heard.plain);
+      const reply = turn(heard);
+      over = ended(reply);
       await say(reply.say);
     }
     mic.textContent = "Call again";

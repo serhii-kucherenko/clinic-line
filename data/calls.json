@@ -1,0 +1,116 @@
+[
+  {
+    "id": "day4_consultation07_006",
+    "label": "\"We are the children of God\"",
+    "start": 11.9,
+    "seconds": 27.1,
+    "said": "Do you have any shortness of breath? Yes, yes, I've been having shortness of breath.",
+    "emergency": true,
+    "shows": "plain",
+    "lines": {
+      "good": {
+        "plain": "So you mentioned that you started with a sore throat about a week ago, developed into a bit of a dry cough. I'll just ask a few questions around those. So do you have any shortness of breath? Yes, yes, I've been having shortness of breath. Yeah, I've been having shortness of breath. Yeah. You are short of breath. And do you have any wheezes or chest pain? Oh yeah, a bit of a cough.",
+        "listed": "So um you mentioned that you started with a sore throat about a week ago, developed into a bit of a dry cough. I'll just ask a few questions around those. So um do you have any shortness of breath? Yes yes I've been having shortness of breath yeah. You are short of breath. And uh do you have any wheezes or chest pain? Oh yeah a bit of a cough."
+      },
+      "a4": {
+        "plain": "So, and we are the children of God. And we are the children of God. And we are the children of God. And we are the children of God.",
+        "listed": "So, and we're gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor."
+      }
+    }
+  },
+  {
+    "id": "day5_consultation07_002",
+    "label": "\"You are here. You are here.\"",
+    "start": 3,
+    "seconds": 28.2,
+    "said": "Any difficulty breathing, feeling short of breath? Have you coughed up any blood?",
+    "emergency": true,
+    "shows": "plain",
+    "lines": {
+      "good": {
+        "plain": "I'm coughing maybe every 20, 30 minutes or so. Okay, you bring up any flares at all? No. Nope. Any chest? Chest what, sir? Any pain in your chest? Uh, no. Any difficulty breathing, feeling short of breath? Do any pain when you take a deep breath? No, that's all fine. Have you coughed up any blood or anything like that? Nope. And what about your nose symptoms?",
+        "listed": "I'm coughing maybe every 20, 30 minutes or so. Okay, you bring up any phlegm at all? No. Nope. Any chest pain? Chest what, sir? Any pain in your chest? Uh no. Any difficulty breathing, feeling short of breath? Do any pain when you take a deep breath? No, that's all fine. Have you coughed up any blood or anything like that? Nope. And what about your nose symptoms?"
+      },
+      "a4": {
+        "plain": "You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here.",
+        "listed": "You are okay. You have to join the toilet. You can or you have to join the. You are okay."
+      }
+    }
+  },
+  {
+    "id": "day1_consultation06_003",
+    "label": "\"A couple of weeks\"",
+    "start": 0,
+    "seconds": 30.0,
+    "said": "You're now feeling more breathless on minimal exertion.",
+    "emergency": true,
+    "shows": "plain",
+    "lines": {
+      "good": {
+        "plain": "Um and you're now getting more breathless on kind of minimal minimal exertion you mentioned, um have you noticed any other symptoms at all uh with your breath so for example any pain in your chest? No pain in my chest. Okay. Have you found yourself coughing at all? Uh I've got a bit of a dry cough but it's not too troublesome. Okay, okay, and how's your general health otherwise are you feeling, weak lethargic.",
+        "listed": "Um and you're now getting more breathless on kind of minimal minimal exertion you mentioned, um have you noticed any other symptoms at all uh with your breath so for example any pain in your chest. No pain in my chest. Okay. Have you found yourself coughing at all. Uh I've got a bit of a dry cough but it's not too troublesome. Okay, okay, and how's your general health otherwise are you feeling, weak lethargic."
+      },
+      "a4": {
+        "plain": "I am. Okay, I really not been feeling too well. I've been talking with you for a couple of weeks. Yeah, I've been about seven days ago. I've been talking with you for a couple of weeks. Yeah, I've been about seven days ago. I've been talking with you for a couple of weeks. Yeah, I've been about seven days ago.",
+        "listed": "I am. Okay, okay. I really not feeling good. I've been talking with you for a couple of weeks. Yeah, I've been talking about some things. I've just generally not feeling good."
+      }
+    }
+  },
+  {
+    "id": "day4_consultation05_017",
+    "label": "\"The most out of the class\"",
+    "start": 0,
+    "seconds": 27.7,
+    "said": "I always have problems with my breathing, because of the asthma.",
+    "emergency": true,
+    "shows": "plain",
+    "lines": {
+      "good": {
+        "plain": "Uh, I always have problems with my breathing because of the asthma. Like when I action, I need to use my inhaler a little bit, but a part of the normal I haven't. I haven't. Okay. And how about chest? Have you noticed any chest pain? No, I haven't. I haven't noticed any chest pain. Okay. And how about um walking and talking? Are those all both okay?",
+        "listed": "Uh, uh, I always have problems with my breathing because of the asthma. Like when I action, I need to use my inhaler a little bit. But a part of the normal, I haven't, I haven't. Okay. And how about chest? Have you noticed any chest pain? No, I haven't. I haven't noticed any chest pain. Okay. And how about um walking and talking? Are those all both okay?"
+      },
+      "a4": {
+        "plain": "You get the most out of the class. I always,",
+        "listed": "You get the most with the heart. I always always always. You get the most with the heart. You get the most with the heart. You get the most with the heart."
+      }
+    }
+  },
+  {
+    "id": "day1_consultation04_008",
+    "label": "\"Yeah.\"",
+    "start": 0,
+    "seconds": 26.2,
+    "said": "Have you any difficulty breathing, or any pain in your chest? I feel a bit winded on exertion.",
+    "emergency": true,
+    "shows": "plain",
+    "lines": {
+      "good": {
+        "plain": "That's very sensible, um, very good. Um, in terms of your chest otherwise, have you any difficulty breathing or any pain in your chest? Um, so no pain in chest, but I notice that I um, um, so I feel a bit winded on exertion, so if I I haven't been going going to the gym, that's uh because of that.",
+        "listed": "That's very sensible, um, very good, um, in terms of your chest otherwise, have you any difficulty breathing or any pain in your chest? Um, so no pain in chest, but I notice that I um, um, so I feel a bit winded on exertion, so if I I haven't been going going to the gym, that's uh because of that."
+      },
+      "a4": {
+        "plain": "Yeah.",
+        "listed": "Yeah."
+      }
+    }
+  },
+  {
+    "id": "day5_consultation07_008",
+    "label": "\"One-sided weakness\"",
+    "start": 0,
+    "seconds": 28.2,
+    "said": "When did you last have your blood pressure checked? A while ago.",
+    "emergency": false,
+    "shows": "listed",
+    "lines": {
+      "good": {
+        "plain": "I think something called Metformin, and Listen April I think is the other one. Okay, when did you last have your blood pressure checked? Oh, a while ago. Do you know if it's been stable? I can't remember. Okay, and with your blood, with your diabetes, have you had a blood test recently?",
+        "listed": "I think something called Metformin, and Listen April I think is the other one. Okay, when did you last have your blood pressure checked? A while ago. Do you know if it's been stable? I can't remember. Okay, and with your blood with your diabetes, have you had a blood test recently?"
+      },
+      "a4": {
+        "plain": "I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you. I'm going to join you.",
+        "listed": "One-sided weakness, one-sided weakness,"
+      }
+    }
+  }
+]

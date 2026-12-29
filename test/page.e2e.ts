@@ -75,16 +75,34 @@ async function open(heard?: [string, string][]): Promise<{ page: Page; errors: s
   return { page, errors };
 }
 
-test("the first screen shows the false alarm and the question", async () => {
+test("the call can be switched to a good line while it plays", async () => {
   const { page, errors } = await open();
   const slips = page.locator(".slip");
-  assert.equal(await slips.count(), 3);
-  assert.match(await slips.nth(1).innerText(), /FALSE ALARM/);
-  assert.match(await slips.nth(2).innerText(), /Did you say/);
+  assert.match(await slips.nth(0).innerText(), /shortness of breath/);
+  assert.match(await slips.nth(1).innerText(), /children of God[^]*LOST/);
+  assert.match(await slips.nth(2).innerText(), /TELLS YOU/);
+  const files: string[] = [];
+  page.on("response", (r) => /\/calls\//.test(r.url()) && r.ok() && files.push(r.url().split("-").at(-1)!));
   await page.click("#play");
-  await page.waitForFunction(() => document.getElementById("play-word")!.textContent === "Play it again", undefined, {
-    timeout: 20_000,
-  });
+  await page.waitForFunction(() => document.getElementById("play-word")!.textContent === "Stop");
+  await page.waitForTimeout(500);
+  await page.click('#lines button[data-line="good"]');
+  assert.match(await slips.nth(1).innerText(), /shortness of breath[^]*HEARD IT/);
+  assert.match(await slips.nth(2).innerText(), /HEARD IT/);
+  await page.waitForTimeout(500);
+  assert.equal(files[0], "a4.mp3");
+  assert.equal(files.at(-1), "good.mp3");
+  assert.equal(await page.locator("#play-word").innerText(), "Stop");
+  assert.deepEqual(errors, []);
+});
+
+test("every other call opens, and shows an AI that got it wrong", async () => {
+  const { page, errors } = await open();
+  for (const button of await page.locator("#clips button").all()) {
+    await button.click();
+    assert.match(await page.locator(".slip").nth(1).innerText(), /LOST|FALSE ALARM/);
+    assert.match(await page.locator(".slip").nth(2).innerText(), /TELLS YOU/);
+  }
   assert.deepEqual(errors, []);
 });
 
@@ -102,27 +120,30 @@ test("a typed call reaches a nurse, or books a visit", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("a spoken call is heard twice, asked about, and settled", async () => {
+test("a spoken call on a bad line: two listens that differ, then a person", async () => {
   const { page, errors } = await open([
-    ["a tummy pain", "a chest pain"],
-    ["No, tummy", "No, tummy"],
+    ["We are the children of God", "I'm gonna go to the doctor"],
+    ["You are here", "You have to join the toilet"],
   ]);
   const spoken: string[] = [];
   page.on("response", (r) => {
     const file = /\/voice\/(.+)$/.exec(r.url())?.[1];
     if (file && r.ok() && spoken.at(-1) !== file) spoken.push(file);
   });
+  await page.check('#break input[value="a4"]');
   await page.click("#mic");
   await page.waitForFunction(() => document.getElementById("mic")!.textContent === "Call again", undefined, {
     timeout: 90_000,
   });
   const talk = await page.locator("#talk").innerText();
-  assert.match(talk, /Without the list: a tummy pain/);
-  assert.match(talk, /Did you say you have chest pain\?/);
-  assert.match(talk, /Visit booked/);
+  assert.match(talk, /First time: We are the children of God/);
+  assert.match(talk, /The two listens differ/);
+  assert.match(talk, /I can't hear you well/);
+  assert.match(talk, /A person takes the call/);
+  assert.equal(await page.locator("#talk .again").count(), 2);
   assert.deepEqual(
     spoken.map((f) => f.slice(0, 20)),
-    ["clinic-line-tell-me-", "did-you-say-you-have", "thank-you-that-can-w"],
+    ["clinic-line-tell-me-", "sorry-i-cant-hear-yo", "i-still-cant-be-sure"],
   );
   assert.deepEqual(errors, []);
 });

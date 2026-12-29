@@ -13,4 +13,7 @@ with tempfile.TemporaryDirectory() as d:
     assert "done a" in events and "LEFT b" in events and "done c" in events and "LEFT a" not in events, events
     old = time.time() - 3 * 3600 - 60; (d / "runs").mkdir(); f = d / "runs/x"; f.touch(); os.utime(f, (old, old))
     runner.watch("a"); runner.watch("a"); assert (d / "events.log").read_text().count("NO PROGRESS") == 1
+    gb, clock = [50], [1000.0]; runner.free = lambda: gb[0]; runner.time = type("T", (), dict(time=lambda: clock[0], strftime=time.strftime))
+    def at(g, minutes=0): gb[0] = g; clock[0] += 60 * minutes; return runner.disk_pause()
+    assert not at(27.5) and at(26.9) and at(34) and at(36) and at(36, 14) and at(34) and at(36) and at(36, 14.9) and not at(36, .2) and not at(28)
 print("ok")

@@ -3,9 +3,10 @@
 A queue line is `kind | name | arguments for python`. Exit code 0: next line, 10: same line again, other: an error.
 After a guard stop it rests 10 minutes, after 5 stops in a row 30 minutes, then tries the same line again.
 Writes NO PROGRESS to events.log when nothing new was saved for 3 hours. Two errors in a row: the line is left.
+Under 27 GB of free disk it pauses, until more than 35 GB stay free for 15 minutes.
 Stops when a file named STOP appears, and after 24 hours. New lines may be added while it runs.
 """
-import json, os, pathlib, shlex, sys, time
+import json, os, pathlib, shlex, shutil, sys, time
 import guard
 
 ROOT = pathlib.Path(__file__).parent; STATE = ROOT / "runner_state.json"
@@ -18,9 +19,21 @@ stop = lambda: (ROOT / "STOP").exists() or time.time() - T0 > 24 * 3600
 def say(text):
     with open(ROOT / "runner.log", "a") as f: f.write(f"{time.strftime('%F %T')} {text}\n")
 def event(text): say("EVENT " + text); open(ROOT / "events.log", "a").write(f"{time.strftime('%F %T')} {text}\n")
+def free(): return shutil.disk_usage(ROOT).free / guard.GB
+def disk_pause():
+    """True while the disk is too full. The pause survives a restart."""
+    gb, now = free(), time.time()
+    if gb < guard.STOP_DISK:
+        if not state.get("full"): event(f"PAUSED, free disk {gb:.1f} GB")
+        state["full"] = True; state["roomy"] = None; keep()
+    elif state.get("full"):
+        if gb <= 35: state["roomy"] = None
+        elif not state.get("roomy"): state["roomy"] = now
+        elif now - state["roomy"] >= 15 * 60: state["full"] = False; keep(); event(f"RESUMED, free disk {gb:.1f} GB")
+    return bool(state.get("full"))
 def nap(seconds):
     end = time.time() + seconds
-    while time.time() < end and not stop(): time.sleep(2)
+    while time.time() < end and not stop(): disk_pause(); time.sleep(2)
 def saved():
     """When our jobs last saved something new."""
     return max((f.stat().st_mtime for d in ("text/fareez_pieces", "results", "runs", "clips") for f in (ROOT / d).rglob("*") if f.is_file()), default=T0)
@@ -32,7 +45,7 @@ def wait_for_room(kind, name):
     while not stop():
         calm = time.time(); why = ""
         while not why and not stop():
-            s = guard.sense(); why = guard.room(kind, s)
+            s = guard.sense(); why = f"disk pause, {s['disk']} GB free" if disk_pause() else guard.room(kind, s)
             if not why and time.time() - calm >= CALM: return s
             nap(5)
         if said is None or time.time() - said > 900: say(f"waiting for room ({kind}): {why}"); said = time.time()

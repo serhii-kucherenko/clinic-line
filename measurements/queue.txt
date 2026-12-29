@@ -1,9 +1,29 @@
+lean | bad calls a4: 1_qwen | transcribe.py 1_qwen bad a4 --batch 4
+lean | bad calls a4: 2_qwen_kw | transcribe.py 2_qwen_kw bad a4 --batch 4
+lean | voices: check for mistakes | hear_voices.py
+lean | bad calls a1: 1_qwen | transcribe.py 1_qwen bad a1 --batch 4
+lean | bad calls a1: 2_qwen_kw | transcribe.py 2_qwen_kw bad a1 --batch 4
+lean | bad calls a1: 3_whisper | transcribe.py 3_whisper bad a1 --batch 4
+lean | bad calls a1: 4_whisper_kw | transcribe.py 4_whisper_kw bad a1 --batch 4
+lean | voices: second opinion, 8_parakeet | parakeet.py voice
+lean | same clips on a good line: 8_parakeet | parakeet.py phone
+lean | bad calls a1: 8_parakeet | parakeet.py a1
+lean | bad calls a3: 1_qwen | transcribe.py 1_qwen bad a3 --batch 4
+lean | bad calls a3: 2_qwen_kw | transcribe.py 2_qwen_kw bad a3 --batch 4
+lean | bad calls a3: 3_whisper | transcribe.py 3_whisper bad a3 --batch 4
+lean | bad calls a3: 4_whisper_kw | transcribe.py 4_whisper_kw bad a3 --batch 4
+lean | bad calls a3: 8_parakeet | parakeet.py a3
+lean | bad calls a2: 1_qwen | transcribe.py 1_qwen bad a2 --batch 4
+lean | bad calls a2: 2_qwen_kw | transcribe.py 2_qwen_kw bad a2 --batch 4
+lean | bad calls a2: 3_whisper | transcribe.py 3_whisper bad a2 --batch 4
+lean | bad calls a2: 4_whisper_kw | transcribe.py 4_whisper_kw bad a2 --batch 4
+lean | bad calls a2: 8_parakeet | parakeet.py a2
+lean | bad calls a4: 3_whisper | transcribe.py 3_whisper bad a4 --batch 4
+lean | bad calls a4: 4_whisper_kw | transcribe.py 4_whisper_kw bad a4 --batch 4
+lean | bad calls a4: 8_parakeet | parakeet.py a4
 light | final: 1_qwen on PriMock57, phone | transcribe.py 1_qwen primock phone
 light | final: 4_whisper_kw on PriMock57, phone | transcribe.py 4_whisper_kw primock phone
 light | final: 3_whisper on PriMock57, phone | transcribe.py 3_whisper primock phone
-light | memory: lighter loading, same text? | check_load.py
-light | final: 1_qwen on Eka, phone | transcribe.py 1_qwen eka phone
-light | final: 2_qwen_kw on Eka, phone | transcribe.py 2_qwen_kw eka phone
 light | final: baseline on PriMock57, phone | transcribe.py 2_qwen_kw primock phone
 light | match tuning interviews | fareez.py write tune
 light | make tuning clips | fareez.py clips
@@ -14,16 +34,20 @@ light | tune 4_whisper_kw | transcribe.py 4_whisper_kw tune phone
 light | tune 5_cobuildx | transcribe.py 5_cobuildx tune phone
 train | trial: train on 8 clips | train.py proof --clips tune --max-clips 8 --steps 40 --minutes 20
 light | trial: adapter loads and changes the output | prove.py proof
-light | match training interviews | fareez.py write train 20
-light | make training clips | fareez.py clips
-train | train LoRA a, rate 1e-4 | train.py a --lr 1e-4 --hours 2.5 --minutes 30
-train | train LoRA b, rate 3e-4 | train.py b --lr 3e-4 --hours 2.5 --minutes 30
-light | tune 6_a | transcribe.py 6_a tune phone --adapter runs/a/last
-light | tune 7_a with keywords | transcribe.py 7_a tune phone --adapter runs/a/last --keywords
-light | tune 6_b | transcribe.py 6_b tune phone --adapter runs/b/last
-light | tune 7_b with keywords | transcribe.py 7_b tune phone --adapter runs/b/last --keywords
-light | speed check 1_qwen | speed.py 1_qwen 16
-light | speed check 2_qwen_kw | speed.py 2_qwen_kw 16
-light | speed check 3_whisper | speed.py 3_whisper 16
-light | speed check 4_whisper_kw | speed.py 4_whisper_kw 16
-light | speed check 5_cobuildx | speed.py 5_cobuildx 16
+# waiting until the bad calls test is over
+# light | memory: lighter loading, same text? | check_load.py
+# light | final: 1_qwen on Eka, phone | transcribe.py 1_qwen eka phone
+# light | final: 2_qwen_kw on Eka, phone | transcribe.py 2_qwen_kw eka phone
+# light | match training interviews | fareez.py write train 20
+# light | make training clips | fareez.py clips
+# train | train LoRA a, rate 1e-4 | train.py a --lr 1e-4 --hours 2.5 --minutes 30
+# train | train LoRA b, rate 3e-4 | train.py b --lr 3e-4 --hours 2.5 --minutes 30
+# light | tune 6_a | transcribe.py 6_a tune phone --adapter runs/a/last
+# light | tune 7_a with keywords | transcribe.py 7_a tune phone --adapter runs/a/last --keywords
+# light | tune 6_b | transcribe.py 6_b tune phone --adapter runs/b/last
+# light | tune 7_b with keywords | transcribe.py 7_b tune phone --adapter runs/b/last --keywords
+# light | speed check 1_qwen | speed.py 1_qwen 16
+# light | speed check 2_qwen_kw | speed.py 2_qwen_kw 16
+# light | speed check 3_whisper | speed.py 3_whisper 16
+# light | speed check 4_whisper_kw | speed.py 4_whisper_kw 16
+# light | speed check 5_cobuildx | speed.py 5_cobuildx 16
