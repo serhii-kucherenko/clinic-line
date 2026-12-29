@@ -1,0 +1,23 @@
+{
+  "name": "clinic-line",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A clinic phone line that listens twice and asks when it isn't sure. Tested on what it mishears.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "site": "node site/build.ts",
+    "serve": "node site/build.ts && node site/serve.ts",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "3.10.3",
+    "typescript": "^7.1.2"
+  }
+}
