@@ -48,5 +48,6 @@ What this can't show: words that both listens get wrong in the same way.
 |---|---|---|---|---|
 | Whisper, good line, 1,261 recordings | 4 of 129 | 2 (0.16 in 100) | 9 (0.7 in 100) | passed |
 | Qwen, A1, the 200 clips | 9 of 59 (15 in 100) | 0 | 119 | **failed**, mark 1 |
+| Whisper, A1, the 200 clips | 14 of 59 (24 in 100) | 0 | 53 | **failed**, mark 1 |
 
-On A1 a line that trusts one listen loses 42 of 59, or 20 of 59 with the word list, which also sends 24 recordings to a nurse for nothing. In all 9 lost recordings the two texts share at least 82% of their words: both listens got the emergency wrong, and the rest matched. This is what the last line above warns about.
+On A1 a line that trusts one listen of Qwen loses 42 of 59, or 20 of 59 with the word list, which also sends 24 recordings to a nurse for nothing. For Whisper it is 30, and 22 with the list and 1 for nothing. In all lost recordings the two texts share at least 80% of their words: both listens got the emergency wrong, and the rest matched. This is what the last line above warns about.
