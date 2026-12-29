@@ -44,6 +44,17 @@ export function count(recordings: Recording[]): { clips: number; emergencies: nu
   return { clips: recordings.length, emergencies: recordings.filter((r) => mentions(r.said).size).length, rows };
 }
 
+/** The marks a line has to reach, per 100, fixed in measurements/CANT-HEAR.md before the unseen lines were played. */
+export const MARKS = { lost: 6, alarm: 0.5, again: 3 };
+export function passes({ clips, emergencies, rows }: ReturnType<typeof count>, goodLine: boolean): boolean {
+  const ours = rows[2]!;
+  return (
+    ours.lost <= (MARKS.lost / 100) * emergencies &&
+    ours.alarm <= (MARKS.alarm / 100) * clips &&
+    (!goodLine || ours.again + ours.againNone <= (MARKS.again / 100) * clips)
+  );
+}
+
 const LEAST = 5;
 const CAME_THROUGH = 0.1;
 // The same lists as measurements/made_up.py. A test keeps the two in step.

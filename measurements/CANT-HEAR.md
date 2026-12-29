@@ -39,3 +39,14 @@ The rule holds for an engine on a line when:
 Every result is published, also a failed one. Parakeet takes no word list, so it is only counted as it is.
 
 What this can't show: words that both listens get wrong in the same way.
+
+## Notes added later
+
+**First results on unseen sets, added 2026-12-29. The limits are unchanged.**
+
+| | Lost without a word | Nurse for nothing | Says it can't hear | Verdict |
+|---|---|---|---|---|
+| Whisper, good line, 1,261 recordings | 4 of 129 | 2 (0.16 in 100) | 9 (0.7 in 100) | passed |
+| Qwen, A1, the 200 clips | 9 of 59 (15 in 100) | 0 | 119 | **failed**, mark 1 |
+
+On A1 a line that trusts one listen loses 42 of 59, or 20 of 59 with the word list, which also sends 24 recordings to a nurse for nothing. In all 9 lost recordings the two texts share at least 82% of their words: both listens got the emergency wrong, and the rest matched. This is what the last line above warns about.

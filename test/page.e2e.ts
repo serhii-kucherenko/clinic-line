@@ -96,12 +96,14 @@ test("the call can be switched to a good line while it plays", async () => {
   assert.deepEqual(errors, []);
 });
 
-test("every other call opens, and shows an AI that got it wrong", async () => {
+test("every other call shows an AI that got it wrong, the last one also a line that did", async () => {
   const { page, errors } = await open();
-  for (const button of await page.locator("#clips button").all()) {
+  const buttons = await page.locator("#clips button").all();
+  for (const [i, button] of buttons.entries()) {
     await button.click();
     assert.match(await page.locator(".slip").nth(1).innerText(), /LOST|FALSE ALARM/);
-    assert.match(await page.locator(".slip").nth(2).innerText(), /TELLS YOU/);
+    const ours = await page.locator(".slip").nth(2).innerText();
+    assert.match(ours, i === buttons.length - 1 ? /LOST/ : /TELLS YOU/);
   }
   assert.deepEqual(errors, []);
 });
