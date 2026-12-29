@@ -25,14 +25,15 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 
 <!-- numbers -->
 
-| Engine         | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
-| -------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ |
-| Qwen3-ASR 0.6B | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 |
-| Qwen3-ASR 0.6B | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                |
+| Engine                 | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
+| ---------------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ |
+| Qwen3-ASR 0.6B         | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 |
+| Qwen3-ASR 0.6B         | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                |
+| Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  |
 
 <!-- /numbers -->
 
-I set the limits of the check on these two lines, so they show that it can work, not that it works everywhere. The test on milder lines and other engines, with limits that can't change any more, is written down in [`CANT-HEAR.md`](measurements/CANT-HEAR.md) and still running.
+I set the limits of the check on the two Qwen rows, so those show that it can work, not that it works everywhere. Whisper is the first engine it hadn't seen, and it passed: the pass marks were written down first, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). The recordings are the same, though, only the engine is new. Milder bad lines, which the check hasn't seen either, are still being tested.
 
 ## A test you can run on your own engine
 
