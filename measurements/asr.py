@@ -10,7 +10,7 @@ from phrases import KEYWORDS
 for name in ("nagisa",):  # qwen_asr imports this Japanese tool even for English
     sys.modules.setdefault(name, types.ModuleType(name))
 
-QWEN, WHISPER, CBX = ROOT / "models/qwen3-asr", ROOT / "models/whisper-turbo", ROOT / "models/cbx"
+QWEN, WHISPER, CBX, BASE = ROOT / "models/qwen3-asr", ROOT / "models/whisper-turbo", ROOT / "models/cbx", ROOT / "models/whisper-base.en"
 WORDS = ", ".join(KEYWORDS)
 MAX_NEW = 256
 DEVICE = "mps"
@@ -19,7 +19,8 @@ if "MPS_CAP_GB" in os.environ:  # the guard sets this; past it, our job fails an
 # system name: (engine, adapter, keyword list)
 SYSTEMS = {"1_qwen": ("qwen", None, False), "2_qwen_kw": ("qwen", None, True),
            "3_whisper": ("whisper", None, False), "4_whisper_kw": ("whisper", None, True),
-           "5_cobuildx": ("qwen", CBX, False)}
+           "5_cobuildx": ("qwen", CBX, False),
+           "6_whisper_base": ("whisper", BASE, False), "7_whisper_base_kw": ("whisper", BASE, True)}  # the live demo's model
 
 def attach(m, adapter):
     """Merge a saved adapter into the model. Ours is saved from the inner model (thinker), CobuildX's from the outer one."""
@@ -49,20 +50,21 @@ def qwen_model(adapter=None, dtype=torch.float16, device=DEVICE, direct=None):
     m.device, m.dtype = torch.device(device), dtype
     return m
 
-def qwen(adapter=None, keywords=False, dtype=torch.float16, device=DEVICE):
-    m = qwen_model(adapter, dtype, device)
+def qwen(adapter=None, keywords=False, dtype=torch.float16, device=DEVICE, direct=None):
+    m = qwen_model(adapter, dtype, device, direct)
     context = WORDS if keywords else ""
     return lambda xs: [r.text for r in m.transcribe([(x, SR) for x in xs], context=context, language="English")]
 
 def whisper(adapter=None, keywords=False, dtype=torch.float16, device=DEVICE):
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
-    p = WhisperProcessor.from_pretrained(WHISPER)
-    m = WhisperForConditionalGeneration.from_pretrained(WHISPER, dtype=dtype, use_safetensors=True).to(device).eval()
+    path = adapter or WHISPER; speak = {} if path == BASE else dict(language="en", task="transcribe")  # base.en knows only English
+    p = WhisperProcessor.from_pretrained(path)
+    m = WhisperForConditionalGeneration.from_pretrained(path, dtype=dtype, use_safetensors=True).to(device).eval()
     prompt = p.get_prompt_ids(WORDS, return_tensors="pt").to(device) if keywords else None
     @torch.no_grad()
     def run(xs):
         f = p(xs, sampling_rate=SR, return_tensors="pt", return_attention_mask=True)
-        ids = m.generate(f.input_features.to(device, dtype), attention_mask=f.attention_mask.to(device), language="en", task="transcribe",
+        ids = m.generate(f.input_features.to(device, dtype), attention_mask=f.attention_mask.to(device), **speak,
                          prompt_ids=prompt, do_sample=False, num_beams=1, max_new_tokens=MAX_NEW, return_timestamps=False)
         texts = p.batch_decode(ids, skip_special_tokens=True)
         if keywords:  # some versions return the prompt with the answer

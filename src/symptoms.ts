@@ -124,11 +124,12 @@ export function complaints(text: string): Set<Symptom> {
 
 /** Where the first emergency phrase stands in the text, so a page can mark it. */
 export function found(text: string): { from: number; to: number } | undefined {
+  let first: { from: number; to: number } | undefined;
   for (const [, form] of patterns) {
     // The patterns are written for plain words, so let punctuation stand in for a space.
     const loose = new RegExp(form.source.replaceAll(" ", "[\\s,.;:-]+").replaceAll("cant", "can['\u2019]?t"), "i");
     const hit = loose.exec(text);
-    if (hit) return { from: hit.index, to: hit.index + hit[0].length };
+    if (hit && !(first && first.from <= hit.index)) first = { from: hit.index, to: hit.index + hit[0].length };
   }
-  return undefined;
+  return first;
 }

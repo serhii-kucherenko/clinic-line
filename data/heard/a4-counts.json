@@ -1,0 +1,71 @@
+{
+  "line": "a4",
+  "finished": {
+    "1_qwen": 429,
+    "2_qwen_kw": 429
+  },
+  "compared": 429,
+  "state": "complete",
+  "mentions": 151,
+  "engines": {
+    "1_qwen": {
+      "missed": 151,
+      "missed_per_100_mentions": 100.0,
+      "made_up": 0,
+      "made_up_per_100_clips": 0.0,
+      "clips_with_made_up": 0,
+      "clips_judged": 424,
+      "heard": 17,
+      "confident": 250,
+      "short": 134,
+      "nothing": 23,
+      "confident_per_100": 59.0
+    },
+    "2_qwen_kw": {
+      "missed": 129,
+      "missed_per_100_mentions": 85.4,
+      "made_up": 405,
+      "made_up_per_100_clips": 94.4,
+      "clips_with_made_up": 130,
+      "clips_judged": 424,
+      "heard": 31,
+      "confident": 281,
+      "short": 95,
+      "nothing": 17,
+      "confident_per_100": 66.3
+    }
+  },
+  "ask_back_qwen": {
+    "clips": 429,
+    "mentions": 151,
+    "ask_back": {
+      "acted_on": 0,
+      "asked_about": 22,
+      "missed": 129,
+      "invented_acted_on": 0,
+      "invented_asked_about": 405,
+      "questions_per_100_clips": 99.53
+    },
+    "plain_alone": {
+      "acted_on": 0,
+      "missed": 151,
+      "invented_acted_on": 0
+    },
+    "listed_alone": {
+      "acted_on": 22,
+      "missed": 129,
+      "invented_acted_on": 405
+    },
+    "measured": {
+      "silent_misses_per_100_mentions": 85.4,
+      "invented_by_both_per_100_clips": 0.0,
+      "questions_per_100_clips": 99.53
+    },
+    "within_limit": {
+      "silent_misses_per_100_mentions": false,
+      "invented_by_both_per_100_clips": true,
+      "questions_per_100_clips": false
+    },
+    "result": "FAILS"
+  }
+}

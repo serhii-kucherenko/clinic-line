@@ -1,8 +1,8 @@
 {
   "name": "clinic-line",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "A clinic phone line that listens twice and asks when it isn't sure. Tested on what it mishears.",
+  "description": "A clinic phone line that notices when its AI can't hear the caller, and says so.",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
@@ -13,6 +13,8 @@
     "test": "node --test \"test/*.test.ts\"",
     "test:page": "node site/build.ts && node --test test/page.e2e.ts",
     "gate": "node suite/fetch.ts && node suite/gate.ts",
+    "score": "node suite/score.ts",
+    "numbers": "node docs/numbers.ts && prettier --write README.md",
     "pictures": "node site/build.ts && node docs/pictures.ts",
     "site": "node site/build.ts",
     "serve": "node site/build.ts && node site/serve.ts",

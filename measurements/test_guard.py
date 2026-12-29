@@ -18,7 +18,7 @@ class Guard(unittest.TestCase):
     def test_each_trouble_ends_only_our_job(self):
         neighbour = subprocess.Popen(SLEEP)  # same program and arguments as the job, not ours to touch
         try:
-            for change, word in ((dict(swap=6.1), "swap"), (dict(pressure=2), "pressure"), (dict(disk=14.0), "disk"), (dict(charger=False, battery=50), "battery")):
+            for change, word in ((dict(swap=6.1), "swap"), (dict(pressure=2), "pressure"), (dict(disk=26.0), "disk"), (dict(charger=False, battery=50), "battery")):
                 r = self.go(SLEEP, sensor=after(2, **change)); self.assertIn(word, r["why"]); self.assertLess(r["seconds"], 15)
                 self.assertIsNone(neighbour.poll())
         finally: neighbour.kill(); neighbour.wait()
@@ -38,9 +38,9 @@ class Guard(unittest.TestCase):
 
     def test_start_check(self):
         self.assertEqual(guard.room("light", CALM), ""); self.assertEqual(guard.room("train", CALM), "")
-        for kind, change in (("light", dict(available=9.9)), ("train", dict(available=13.9)), ("light", dict(disk=16.4)), ("train", dict(disk=17.4)), ("train", dict(charger=False)), ("light", dict(charger=False, battery=50))):
+        for kind, change in (("light", dict(available=9.9)), ("train", dict(available=13.9)), ("light", dict(disk=26.9)), ("train", dict(disk=27.9)), ("train", dict(charger=False)), ("light", dict(charger=False, battery=50))):
             self.assertTrue(guard.room(kind, dict(CALM, **change)), (kind, change))
-        self.assertEqual(guard.room("light", dict(CALM, charger=False, battery=51, disk=16.5)), "")
+        self.assertEqual(guard.room("light", dict(CALM, charger=False, battery=51, disk=27)), "")
 
     def test_graphics_memory_cap(self):
         code = "import asr, torch\ntry: x = torch.ones(300_000_000, device='mps'); print('NO CAP')\nexcept RuntimeError as e: print('CAPPED')"

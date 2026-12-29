@@ -5,29 +5,29 @@ clip list alone, so a restart gives the same batches and the same text.
 """
 import argparse, json, sys, time
 from concurrent.futures import ThreadPoolExecutor
-from audio import ROOT, index, read
+from audio import ROOT, in_order, index, read, sample
 
-p = argparse.ArgumentParser(); p.add_argument("system"); p.add_argument("set", choices=["tune", "primock", "eka"]); p.add_argument("quality", choices=["clean", "phone"])
-p.add_argument("--adapter"); p.add_argument("--keywords", action="store_true"); p.add_argument("--minutes", type=float, default=15); p.add_argument("--batch", type=int, default=8)
+p = argparse.ArgumentParser(); p.add_argument("system"); p.add_argument("set", choices=["tune", "primock", "eka", "bad", "calls", "accents"]); p.add_argument("quality", choices=["clean", "phone", "a1", "a2", "a3", "a4"])
+p.add_argument("--adapter"); p.add_argument("--keywords", action="store_true"); p.add_argument("--minutes", type=float, default=15); p.add_argument("--batch", type=int, default=8); p.add_argument("--sample", action="store_true", help="only the 200 clips of the shorter bad calls test")
 a = p.parse_args()
 if a.set != "tune" and not (ROOT / "CHOICES.md").exists():
     raise SystemExit("The final sets stay closed until CHOICES.md is written")
-if a.system not in ("1_qwen", "2_qwen_kw", "3_whisper", "4_whisper_kw", "5_cobuildx") and not (a.adapter and (ROOT / a.adapter / "../complete.json").exists()):
+if a.system not in ("1_qwen", "2_qwen_kw", "3_whisper", "4_whisper_kw", "5_cobuildx", "6_whisper_base", "7_whisper_base_kw") and not (a.adapter and (ROOT / a.adapter / "../complete.json").exists()):
     raise SystemExit(f"{a.system} needs an adapter from a finished training run")
-clips = sorted(index(a.set), key=lambda c: (-c["seconds"], c["id"]))
+clips = sample(index(a.set)) if a.sample else in_order(index(a.set), a.quality)
 groups = [clips[i:i + a.batch] for i in range(0, len(clips), a.batch)]
 path = ROOT / "results" / f"{a.set}_{a.quality}" / f"{a.system}.jsonl"; path.parent.mkdir(parents=True, exist_ok=True)
 lines = path.read_text(encoding="utf-8").splitlines(True) if path.exists() else []
 if lines and not lines[-1].endswith("\n"): lines.pop()
 have = {json.loads(l)["id"] for l in lines}
 whole = {c["id"] for g in groups if all(c["id"] in have for c in g) for c in g}  # a half-written batch is done again
-lines = [l for l in lines if json.loads(l)["id"] in whole]
+ours = {c["id"] for c in clips}; lines = [l for l in lines if json.loads(l)["id"] in whole or json.loads(l)["id"] not in ours]
 tmp = path.with_suffix(".tmp"); tmp.write_text("".join(lines), encoding="utf-8"); tmp.rename(path)
 todo = [g for g in groups if g[0]["id"] not in whole]
 if not todo: sys.exit(0)
 from asr import load
 import torch
-run, pool, t0, done, sound = load(a.system, a.adapter, a.keywords), ThreadPoolExecutor(3), time.time(), 0, 0.0
+run, pool, t0, done, sound = load(a.system, a.adapter, a.keywords, **(dict(direct=True) if a.set in ("bad", "calls", "accents") and "qwen" in a.system else {})), ThreadPoolExecutor(3), time.time(), 0, 0.0
 ahead = {}
 with open(path, "a", encoding="utf-8") as f:
     for i, g in enumerate(todo):

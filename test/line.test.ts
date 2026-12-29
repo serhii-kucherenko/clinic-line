@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { same, unclear } from "../src/clear.ts";
 import { Call, weigh } from "../src/line.ts";
 import { complaints, KEYWORDS, mentions } from "../src/symptoms.ts";
 
@@ -12,53 +13,58 @@ test("a symptom heard twice goes to a nurse", () => {
   assert.deepEqual(turn.about, ["chest pain"]);
 });
 
-test("a symptom only the list heard is asked about, and a no books a visit", () => {
+test("two listens that don't match ask the caller to say it again, then a person takes the call", () => {
+  // A real recording on the worst line. The caller said "I've been having shortness of breath".
+  const made = {
+    plain: "So, and we are the children of God. And we are the children of God. And we are the children of God.",
+    listed: "So, and we're gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor.",
+  };
   const call = new Call();
-  const turn = call.hear({ plain: "I've got some tummy pain", listed: "I've got some chest pain" });
-  assert.equal(turn.step, "ask");
-  assert.match(turn.say, /chest pain\?/);
-  assert.equal(call.hear(both("No, tummy pain.")).step, "visit");
+  assert.equal(call.hear(made).step, "repeat");
+  assert.equal(call.hear(made).step, "person");
 });
 
-test("a yes, or anything unclear, goes to a nurse", () => {
-  for (const reply of [
-    "Yes",
-    "Um, yeah I did",
-    "What?",
-    "",
-    "I don't know",
-    "Not sure",
-    "No, well, yes",
-    "The last one",
-    "No, it's more like I can't breathe",
-  ]) {
+test("asked to say it again, a clear answer settles the call", () => {
+  const noise = { plain: "You are here. You are here.", listed: "You have to join the toilet." };
+  for (const [reply, step] of [
+    ["I need to renew my prescription", "visit"],
+    ["I have chest pain", "nurse"],
+  ] as const) {
     const call = new Call();
-    call.hear({ plain: "it hurts here", listed: "chest pain here" });
-    assert.equal(call.hear(both(reply)).step, "nurse", reply);
+    call.hear(noise);
+    assert.equal(call.hear(both(reply)).step, step);
   }
 });
 
-test("a no that only one listen heard does not stand the nurse down", () => {
+test("an emergency that one listen heard is never dropped", () => {
   const call = new Call();
-  call.hear({ plain: "it hurts here", listed: "chest pain here" });
-  assert.equal(call.hear({ plain: "No", listed: "Yes" }).step, "nurse");
+  assert.equal(call.hear({ plain: "I've got some tummy pain", listed: "I've got some chest pain" }).step, "repeat");
+  assert.equal(call.hear(both("I've got some tummy pain")).step, "person");
 });
 
-test("two doubts are asked about one at a time", () => {
-  const call = new Call();
-  const first = call.hear({ plain: "I felt odd", listed: "I passed out with chest pain" });
-  assert.equal(first.step, "ask");
-  const second = call.hear(both("No"));
-  assert.equal(second.step, "ask");
-  assert.notEqual(second.say, first.say);
-  assert.equal(call.hear(both("No")).step, "visit");
-});
-
-test("an ordinary call books a visit, silence asks once and then gets a nurse", () => {
+test("an ordinary call books a visit, silence asks once and then gets a person", () => {
   assert.equal(new Call().hear(both("I need to renew my prescription")).step, "visit");
   const call = new Call();
   assert.equal(call.hear(both("")).step, "repeat");
-  assert.equal(call.hear(both("...")).step, "nurse");
+  assert.equal(call.hear(both("...")).step, "person");
+});
+
+test("each sign of a line that can't be heard", () => {
+  assert.equal(unclear({ ...both("Yeah."), seconds: 26 }), "too few words for the sound");
+  assert.equal(unclear({ ...both("Yeah."), seconds: 1 }), undefined);
+  assert.equal(
+    unclear(both("I am. I agree. I agree. I agree. I agree. I agree. I agree.")),
+    "the same words again and again",
+  );
+  assert.equal(unclear({ plain: "I feel tired", listed: "The next train" }), "the two listens differ");
+  assert.equal(unclear({ plain: "Uh, I feel tired.", listed: "I feel tired" }), undefined);
+});
+
+test("how much of two texts is the same", () => {
+  assert.equal(same("one two three four", "One, two, three, four!"), 1);
+  assert.equal(same("one two three four", "four three two one"), 0.25);
+  assert.equal(same("", ""), 1);
+  assert.equal(same("one", ""), 0);
 });
 
 test("what a caller denies is not a complaint", () => {
@@ -107,6 +113,6 @@ const INVENTED = [
   ["when you passed stool", "when you passed out"],
 ] as const;
 
-test("all nine emergencies the word list invented are asked about, not acted on", () => {
-  for (const [plain, listed] of INVENTED) assert.equal(new Call().hear({ plain, listed }).step, "ask", listed);
+test("none of the nine emergencies the word list invented reaches a nurse", () => {
+  for (const [plain, listed] of INVENTED) assert.equal(new Call().hear({ plain, listed }).step, "repeat", listed);
 });

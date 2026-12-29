@@ -1,42 +1,65 @@
-<p align="center"><img src="docs/first-screen.png" width="100%" alt="They said tummy pain. The AI wrote chest pain. Three phone message slips for the same recording. The phone AI without a word list books a visit. The one with an emergency word list sends a nurse, stamped false alarm. The clinic line asks: did you say you have chest pain?"></p>
+<p align="center"><img src="docs/first-screen.png" width="100%" alt="They said shortness of breath. The AI wrote we are the children of God. Three phone message slips for the same call: what was really said, what the phone AI wrote down, stamped lost and nobody knows, and the clinic line, which asked the AI twice, got two different answers and says it can't hear."></p>
 
-**A clinic phone line that asks before it acts on something nobody said.**
+**Your phone AI can't hear the caller. Does it tell you?**
 
-A phone AI that misses "chest pain" is dangerous, so teams give it a list of emergency words to listen for. I tested that fix on 57 recorded consultations. It caught three more real emergencies. It also made up nine that nobody mentioned, always in the exact words of the list.
+On a bad line, a speech model doesn't go quiet. It writes a normal sentence that nobody said, and the call goes down as a normal visit. No error, no low score, nothing to look at afterwards.
 
-This line keeps the gain and drops the false alarms. It listens to every sentence twice, once with the list and once without, and compares.
+This clinic phone line catches that with one trick: **it asks twice.** A model that heard you writes the same words again. A model that is making it up writes something new.
 
-| What it heard                    | What it does                             |
-| -------------------------------- | ---------------------------------------- |
-| Both listens heard the emergency | Sends the caller to a nurse, now         |
-| Only one heard it                | Asks: "Did you say you have chest pain?" |
-| Neither heard it                 | Books a visit                            |
+| The same call, over a bad line | What the AI wrote                                      |
+| ------------------------------ | ------------------------------------------------------ |
+| What was really said           | "Yes, yes, I've been having shortness of breath."      |
+| First time                     | "And we are the children of God."                      |
+| Second time                    | "I'm gonna go to the doctor."                          |
+| What the line does             | "Sorry, I can't hear you well. Please say that again." |
+
+## Who this is for
+
+- **You run a phone AI**, in a clinic or anywhere a missed word costs something: find out what it does when it can't hear, before a caller does.
+- **You are choosing a speech engine:** the usual scores are made on clear recordings. These calls are not clear.
+- **You build voice agents:** the check is [about 60 lines](src/clear.ts), needs no training, and works with any engine that takes a word list.
 
 ## The numbers
 
-PriMock57: 57 practice consultations, 1,261 recordings, 151 mentions of an emergency symptom, turned into phone quality.
+<p align="center"><img src="docs/numbers.png" width="100%" alt="Where each call with an emergency ended up. The same figures are in the table below."></p>
 
-|                                                   | Real emergencies caught             | False alarms |
-| ------------------------------------------------- | ----------------------------------- | ------------ |
-| Phone AI, no word list                            | 143 of 151                          | 1            |
-| Phone AI + word list, the usual fix               | 146 of 151                          | **10**       |
-| **Clinic line**, same model                       | **146 of 151**, 3 of them by asking | **1**        |
-| Bigger model + word list (Whisper large v3 turbo) | 147 of 151                          | 2            |
+<!-- numbers -->
 
-The first three rows use the same small speech model, Qwen3-ASR 0.6B. The bigger model barely has the problem. That is the point: you only know how your model behaves once you test it.
+| Engine         | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
+| -------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ |
+| Qwen3-ASR 0.6B | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 |
+| Qwen3-ASR 0.6B | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                |
 
-It asks about 1 question per 100 recordings. The one false alarm left may be a mistake in the written reference: all four versions heard "shortness of breath" there.
+<!-- /numbers -->
 
-## A better score, and still blocked
+I set the limits of the check on these two lines, so they show that it can work, not that it works everywhere. The test on milder lines and other engines, with limits that can't change any more, is written down in [`CANT-HEAR.md`](measurements/CANT-HEAR.md) and still running.
 
-The word list looks like an upgrade: more emergencies caught, fewer words wrong. [Plumbline](https://github.com/serhii-kucherenko/plumbline), my release test for AI agents, runs every recording through a new version and blocks it on a single emergency that nobody mentioned.
+## A test you can run on your own engine
 
+Play the calls to your engine twice, the second time with [the word list](src/symptoms.ts), and write one line of JSON for each recording:
+
+```json
+{ "id": "day4_consultation07_006", "plain": "what it wrote", "listed": "what it wrote the second time" }
 ```
-Phone AI + word list    BLOCK   9 recordings sent to a nurse for nothing
-Clinic line             SHIP    no false alarms, nothing lost
+
+```bash
+npm run score -- your-engine.jsonl
 ```
 
-The same test runs on every pull request here.
+It tells you how many emergencies were lost without a word, how many calls would go to a nurse for nothing, and how often the engine made something up.
+
+## The release test
+
+[Plumbline](https://github.com/serhii-kucherenko/plumbline), my test bench for AI agents, plays every recording to a new version of the line. It blocks the version if it sends a nurse for something nobody said, or loses an emergency that the version before it caught. It runs on every pull request.
+
+<!-- gate -->
+
+| New version                    | Verdict   | Calls sent to a nurse for nothing | Emergencies it lost that were caught before |
+| ------------------------------ | --------- | --------------------------------- | ------------------------------------------- |
+| Phone AI + emergency word list | **BLOCK** | 139                               | 0                                           |
+| Clinic line                    | **SHIP**  | 0                                 | 0                                           |
+
+<!-- /gate -->
 
 ## Try it
 
@@ -45,34 +68,31 @@ Node 22.18 or newer. No key, no account.
 ```bash
 npm install
 npm run serve     # the page, on http://localhost:4180
-npm run gate      # the release test, on all recordings
+npm run gate      # the release test
 ```
 
-The page plays the recordings and takes a call from your own microphone. The speech model for that runs inside your browser, so your voice stays on your computer. The first call downloads about 85 MB.
+On the page you can switch a real recording between a good and a bad line while it plays, then call the clinic yourself and break your own line. The speech model for that runs inside your browser, so your voice stays on your computer. The first call downloads about 85 MB.
 
 ## How it is built
 
-| Where                                | What                                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| [`src/line.ts`](src/line.ts)         | The line: compares the two listens, asks, decides. Fixed rules, no model                                |
-| [`src/symptoms.ts`](src/symptoms.ts) | The emergency words, and how "no chest pain" is told apart from "chest pain"                            |
-| [`site/`](site)                      | The page. `ears.ts` is the microphone, `listen.ts` runs the speech model                                |
-| [`voice/`](voice)                    | Records the sentences the line says. The files are in `data/voice`                                      |
-| [`suite/`](suite)                    | The release test for Plumbline                                                                          |
-| [`measurements/`](measurements)      | How the speech models were measured. [`PLAN.md`](measurements/PLAN.md) was written before any model ran |
-| [`data/`](data)                      | Every transcript behind the numbers, with names, addresses and birth dates taken out                    |
+| Where                           | What                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/clear.ts`](src/clear.ts)  | The check: do the two listens match, are there enough words, is it going round in circles                                                                              |
+| [`src/line.ts`](src/line.ts)    | The call: nurse, visit, "I can't hear you", or a person. Fixed rules, no model                                                                                         |
+| [`src/count.ts`](src/count.ts)  | Counts every number on the page and in this file                                                                                                                       |
+| [`data/heard/`](data/heard)     | Every word every engine wrote                                                                                                                                          |
+| [`site/`](site)                 | The page. `damage.ts` makes a line bad, `listen.ts` runs the speech model                                                                                              |
+| [`suite/`](suite)               | The release test for Plumbline                                                                                                                                         |
+| [`measurements/`](measurements) | How the engines were measured. [`PLAN.md`](measurements/PLAN.md) has the test, [`CANT-HEAR.md`](measurements/CANT-HEAR.md) the rule and its limits, both written first |
 
-`npm test` counts the numbers above again from those transcripts, apart from Whisper's.
-
-## Limits
+## What this doesn't prove
 
 - This is a demo, not a medical device.
-- The people in the recordings play a role. They are not real patients, and some lines are the doctor's.
-- The numbers count what is mentioned, also in "no chest pain". Telling the two apart happens after that, in the call.
-- A question only helps if the caller answers it. The numbers don't measure that.
-- If both listens miss an emergency, so does the line. That happened 5 times in 151.
-- The microphone uses Whisper base, a small model that fits in a browser. The numbers are not about that one, and it may never make this mistake for you.
+- The calls are [practice consultations](https://github.com/babylonhealth/primock57) played by doctors and volunteers, not real patients. I made the lines bad myself.
+- Some of the words are the doctor's. The numbers count what is mentioned, whoever says it, also in "no chest pain".
+- The numbers look at one recording at a time. They don't show whether a caller is heard better the second time.
+- Only free speech models are in the numbers. Some paid ones forbid publishing test results in their terms, so test yours yourself.
 
 ## Licence
 
-Free to try, ask to use: see [LICENSE.md](LICENSE.md). Recordings: [PriMock57](https://github.com/babylonhealth/primock57), CC BY 4.0, see [data/CREDITS.md](data/CREDITS.md).
+Free to try, ask to use: see [LICENSE.md](LICENSE.md). Recordings: PriMock57, CC BY 4.0, see [data/CREDITS.md](data/CREDITS.md).

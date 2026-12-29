@@ -7,10 +7,11 @@ import psutil
 
 GB = 1e9
 HERE = os.path.dirname(os.path.abspath(__file__))
-# Disk to start = the 15 GB floor + 1 GB of swap growth that the guard allows + what the job writes, with a margin.
+# Free disk: a job starts and runs only above the floor. The runner also waits for much more after a pause (runner.py).
 # kind: memory and free disk that must be available to start, our job's own ceiling, graphics memory ceiling
-KINDS = {"small": dict(room=6, disk=16.5, job=2, gpu=1), "light": dict(room=10, disk=16.5, job=7, gpu=5), "train": dict(room=14, disk=17.5, job=8, gpu=7)}
-STOP_DISK, SWAP_GROWTH = 15, 1.0
+KINDS = {"small": dict(room=6, disk=27, job=2, gpu=1), "lean": dict(room=8, disk=27, job=5, gpu=4),
+         "light": dict(room=10, disk=27, job=7, gpu=5), "train": dict(room=14, disk=28, job=8, gpu=7)}
+STOP_DISK, SWAP_GROWTH = 27, 1.0
 
 def out(*cmd): return subprocess.run(cmd, capture_output=True, text=True).stdout
 

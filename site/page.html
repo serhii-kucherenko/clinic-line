@@ -6,7 +6,7 @@
     <title>Clinic line</title>
     <meta
       name="description"
-      content="A clinic phone line that listens twice and asks when it isn't sure. Play a real recording and see an AI invent chest pain."
+      content="On a bad phone line, an AI doesn't say it can't hear you. It makes something up. Hear it happen on a real recording, then see the one check that catches it."
     />
     <link rel="icon" href="icon.svg" />
     <link rel="stylesheet" href="page.css" />
@@ -15,36 +15,66 @@
     <header class="band top">
       <a class="name" href="#top">Clinic line</a>
       <nav>
-        <a href="#speak">Try it yourself</a><a href="#proof">The numbers</a><a href="#gate">The release test</a>
+        <a href="#speak">Break your own line</a><a href="#proof">The numbers</a><a href="#yours">Test your AI</a>
       </nav>
     </header>
     <main id="top">
       <section class="band hero" aria-labelledby="title">
         <div class="head">
-          <h1 id="title">They said tummy pain. <br />The AI wrote chest pain.</h1>
+          <h1 id="title">They said "shortness of breath". <br />The AI wrote "we are the children of God".</h1>
           <p>
-            Teams give a phone AI a list of emergency words so it won't miss one. With the list, this one started
-            hearing emergencies nobody mentioned. The clinic line asks first.
+            On a bad line, a phone AI doesn't tell you it can't hear. It writes something nobody said, and the call goes
+            down as a normal visit. This line notices, and says so.
           </p>
         </div>
         <div class="player">
           <button id="play" type="button">
-            <span class="tri" aria-hidden="true"></span><span id="play-word">Play the recording</span>
+            <span class="tri" aria-hidden="true"></span><span id="play-word">Play the call</span>
           </button>
-          <p class="said"><span id="who">What was said</span> <q id="said"></q></p>
-          <audio id="audio" preload="none"></audio>
+          <div class="switch" id="lines" role="group" aria-label="Phone line"></div>
         </div>
-        <div class="slips" id="slips"></div>
-        <div class="clips" id="clips"></div>
+        <div class="slips" id="slips" aria-live="polite"></div>
+        <div class="clips">
+          <p>More calls the AI couldn't hear</p>
+          <div id="clips"></div>
+        </div>
+      </section>
+
+      <section class="band rule" aria-labelledby="rule-title">
+        <h2 id="rule-title">Ask it twice</h2>
+        <p>
+          A speech model that heard you writes the same words again. One that is making it up writes something new. So
+          the line has every sentence written down twice, and compares. No training, no second vendor.
+        </p>
+        <div class="ways">
+          <div class="alarm">
+            <h3>Same emergency, both times</h3>
+            <p class="do">A nurse, now</p>
+            <p>Two listens that agree are enough to act on.</p>
+          </div>
+          <div class="mid">
+            <h3>They don't match</h3>
+            <p class="do">"I can't hear you well. Please say that again."</p>
+            <p>If it still can't hear, a person takes the call.</p>
+          </div>
+          <div>
+            <h3>Same words, no emergency</h3>
+            <p class="do">Book a visit</p>
+            <p>The way a normal call should go.</p>
+          </div>
+        </div>
       </section>
 
       <section class="band speak" id="speak" aria-labelledby="speak-title">
         <div>
-          <h2 id="speak-title">Now call it yourself</h2>
+          <h2 id="speak-title">Break your own line</h2>
           <p>
-            Say what's wrong, the way you'd say it to a receptionist. Mumble. Say it from across the room. Your voice is
-            never sent anywhere: the model runs inside this page.
+            Call the clinic, and pick how bad the line is. You'll read what the AI wrote both times, and hear what it
+            had to work with. Your voice is never sent anywhere: the model runs inside this page.
           </p>
+          <fieldset id="break">
+            <legend>The line</legend>
+          </fieldset>
           <button id="mic" type="button">Start the call</button>
           <p class="small" id="mic-note">The first call downloads the speech model, about 85 MB.</p>
           <form id="typed">
@@ -59,41 +89,20 @@
         <ol class="talk" id="talk" aria-live="polite"></ol>
       </section>
 
-      <section class="band rule" aria-labelledby="rule-title">
-        <h2 id="rule-title">It listens twice, then compares</h2>
-        <p>Once with the emergency word list and once without. What happens next is a fixed rule, not another model.</p>
-        <div class="ways">
-          <div>
-            <h3>Both heard it</h3>
-            <p class="do">A nurse, now</p>
-            <p>Two listens that agree are enough to act on.</p>
-          </div>
-          <div class="mid">
-            <h3>Only one heard it</h3>
-            <p class="do">"Did you say chest pain?"</p>
-            <p>A question takes three seconds. A wrong guess costs far more, whichever way it goes.</p>
-          </div>
-          <div>
-            <h3>Neither heard it</h3>
-            <p class="do">Book a visit</p>
-            <p>The caller can still call back or say it again.</p>
-          </div>
-        </div>
-      </section>
-
       <section class="band proof" id="proof" aria-labelledby="proof-title">
-        <h2 id="proof-title">Ten false emergencies became one</h2>
+        <h2 id="proof-title"></h2>
         <p id="proof-lead"></p>
-        <div id="sets"></div>
+        <div id="results"></div>
       </section>
 
-      <section class="band gate" id="gate" aria-labelledby="gate-title">
+      <section class="band gate" id="yours" aria-labelledby="yours-title">
         <div>
-          <h2 id="gate-title">The word list looked like an upgrade</h2>
+          <h2 id="yours-title">Would yours tell you?</h2>
           <p>
-            It caught three more real emergencies and got more words right. On those numbers alone, you'd ship it.
-            <a href="https://serhii-kucherenko.github.io/plumbline/">Plumbline</a>, my release test for AI agents, runs
-            every recording through a new version and blocks it when it invents or loses an emergency.
+            The bad calls are a release test. Play them to the speech engine you use, twice, and
+            <a href="https://serhii-kucherenko.github.io/plumbline/">Plumbline</a>, my test bench for AI agents, says
+            ship or block. A new version is blocked if it sends a nurse for something nobody said, or loses an emergency
+            the version before it caught.
           </p>
         </div>
         <div class="verdicts" id="verdicts"></div>
@@ -104,29 +113,30 @@
         <ul id="limits">
           <li>This is a demo, not a medical device. Don't use it to decide about anyone's health.</li>
           <li>
-            The recordings are practice consultations played by doctors and volunteers, not real patients. I turned them
-            into phone quality.
+            The calls are practice consultations played by doctors and volunteers, not real patients. I made the lines
+            bad myself, with noise, dropouts and distance.
           </li>
-          <li>Some lines are the doctor speaking. The test counts what the model hears, whoever says it.</li>
-          <li>A question only helps if the caller answers it. The numbers don't measure that.</li>
-          <li>If both listens miss an emergency, so does the line. That happened 5 times in 151.</li>
+          <li>Some of the words are the doctor's. The test counts what the model hears, whoever says it.</li>
           <li>
-            Not every model does this. Whisper large turbo, a bigger one, made 2 false alarms with the same list. You
-            only know about yours once you test it.
+            The numbers count one sentence at a time. They don't show whether a caller is heard better the second time.
+          </li>
+          <li id="unseen">
+            I set the limits of the check on these same recordings. The test on lines it hasn't seen is still running.
           </li>
           <li>
-            The microphone uses Whisper base, a small model that fits in a browser. The numbers above are not about that
-            one, and it may never make this mistake for you.
+            Only free speech models are in the numbers. Paid ones may do better or worse, and you only know about yours
+            once you test it.
           </li>
+          <li>The microphone uses Whisper base, a small model that fits in a browser. It isn't in the numbers.</li>
         </ul>
       </section>
     </main>
     <footer class="band foot">
-      <p class="ask">Do you know what your AI makes up?</p>
+      <p class="ask">What does your AI do when it can't hear?</p>
       <a class="go" href="https://www.linkedin.com/in/serhii-kucherenko">Talk to Serhii</a>
       <p class="small">
-        Recordings: <a href="https://huggingface.co/datasets/omi-health/primock57">PriMock57</a>, CC BY 4.0, cut short
-        and turned into phone quality.
+        Recordings: <a href="https://huggingface.co/datasets/omi-health/primock57">PriMock57</a>, CC BY 4.0, turned into
+        phone quality and made worse on purpose.
       </p>
     </footer>
     <script type="application/json" id="data">

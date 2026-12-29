@@ -1,14 +1,14 @@
 [
   {
-    "line": "listed",
+    "version": "listed",
     "verdict": "BLOCK",
-    "invented": 9,
-    "lost": 8
+    "alarms": 139,
+    "lost": 0
   },
   {
-    "line": "twice",
+    "version": "line",
     "verdict": "SHIP",
-    "invented": 0,
+    "alarms": 0,
     "lost": 0
   }
 ]

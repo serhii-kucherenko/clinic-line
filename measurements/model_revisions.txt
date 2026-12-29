@@ -2,3 +2,4 @@ Qwen/Qwen3-ASR-0.6B 5eb144179a02acc5e5ba31e748d22b0cf3e303b0 False
 openai/whisper-large-v3-turbo 41f01f3fe87f28c78e2fbf8b568835947dd65ed9 False
 CobuildX-AI/cbx-healthcare-speech-to-text-0.6B 498ca64478858c61858b8dbfda35638cd4e495d8 False
 openai/whisper-base.en 911407f4214e0e1d82085af863093ec0b66f9cd6
+mlx-community/parakeet-tdt-0.6b-v3 ed2b7e8c15f9aaa0b5772e2efb986255eaef7e15 False

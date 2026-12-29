@@ -1,5 +1,6 @@
 /** The microphone: hears one sentence, then has the model listen to it twice. */
 import type { Heard } from "../src/line.ts";
+import { damage, type Line } from "./damage.ts";
 
 const RATE = 16_000;
 const STEP = 1024;
@@ -27,6 +28,12 @@ export class Sentence {
   #loud = 0;
   #quiet = 0;
   #waited = 0;
+  #spoken = 0;
+
+  /** How long somebody was speaking, without the silence around it. */
+  get spoken(): number {
+    return (this.#spoken * STEP) / RATE;
+  }
 
   /** Give it the next step. It returns the sentence when it's complete, or nothing yet. */
   add(step: Float32Array): Float32Array | undefined {
@@ -42,12 +49,33 @@ export class Sentence {
       return ++this.#waited > seconds(10) ? new Float32Array(0) : undefined;
     }
     this.#kept.push(step);
+    if (speaking) this.#spoken++;
     this.#quiet = speaking ? 0 : this.#quiet + 1;
     if (this.#quiet < seconds(1.1) && this.#kept.length < seconds(20)) return undefined;
     const all = new Float32Array(this.#kept.length * STEP);
     this.#kept.forEach((part, i) => all.set(part, i * STEP));
     return all;
   }
+}
+
+/** The sound as a file a browser can play. */
+function wav(sound: Float32Array): Blob {
+  const head = new DataView(new ArrayBuffer(44));
+  const text = (at: number, s: string) => [...s].forEach((c, i) => head.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  head.setUint32(4, 36 + sound.length * 2, true);
+  text(8, "WAVEfmt ");
+  head.setUint32(16, 16, true);
+  head.setUint16(20, 1, true);
+  head.setUint16(22, 1, true);
+  head.setUint32(24, RATE, true);
+  head.setUint32(28, RATE * 2, true);
+  head.setUint16(32, 2, true);
+  head.setUint16(34, 16, true);
+  text(36, "data");
+  head.setUint32(40, sound.length * 2, true);
+  const samples = Int16Array.from(sound, (v) => Math.max(-1, Math.min(1, v)) * 32767);
+  return new Blob([head, samples], { type: "audio/wav" });
 }
 
 type Answer = { ready: true } | { loaded: number; total: number } | { error: string } | { first: string } | Heard;
@@ -58,6 +86,7 @@ export class Ears {
   #context?: AudioContext;
   #tap?: AudioWorkletNode;
   #stream?: MediaStream;
+  #people?: Float32Array;
   #tell: (text: string) => void;
 
   constructor(tell: (text: string) => void) {
@@ -76,6 +105,10 @@ export class Ears {
     const high = new BiquadFilterNode(this.#context, { type: "lowpass", frequency: 3400 });
     this.#tap = new AudioWorkletNode(this.#context, "tap", { numberOfOutputs: 0 });
     this.#context.createMediaStreamSource(this.#stream).connect(low).connect(high).connect(this.#tap);
+    this.#people ??= await fetch("behind.mp3")
+      .then((r) => r.arrayBuffer())
+      .then((b) => this.#context!.decodeAudioData(b))
+      .then((b) => b.getChannelData(0));
     this.#ready ??= this.#load().catch((error) => {
       this.#worker?.terminate();
       this.#ready = undefined;
@@ -103,10 +136,13 @@ export class Ears {
     });
   }
 
-  /** Hear one sentence, twice. `first` gets the words of the first listen while the second is still running. */
-  async listen(compare: () => void, first: (words: string) => void): Promise<Heard> {
+  /**
+   * Hear one sentence on the given line, twice. `first` gets the words of the first
+   * listen, and the sound the model was given, while the second is still running.
+   */
+  async listen(line: () => Line, compare: () => void, first: (words: string, sound: Blob) => void): Promise<Heard> {
     const sentence = new Sentence();
-    const sound = await new Promise<Float32Array>((done) => {
+    const clean = await new Promise<Float32Array>((done) => {
       this.#tap!.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
         const whole = sentence.add(data);
         if (whole) {
@@ -115,13 +151,15 @@ export class Ears {
         }
       };
     });
-    if (!sound.length) return { plain: "", listed: "" };
+    if (!clean.length) return { plain: "", listed: "" };
+    const sound = damage(clean, line(), this.#people!);
+    const file = wav(sound);
     compare();
     return new Promise((done, fail) => {
       this.#worker!.onmessage = ({ data }: MessageEvent<Answer>) => {
         if ("error" in data) fail(new Error(data.error));
-        else if ("first" in data) first(data.first);
-        else if ("plain" in data) done(data);
+        else if ("first" in data) first(data.first, file);
+        else if ("plain" in data) done({ ...data, seconds: sentence.spoken });
       };
       this.#worker!.postMessage({ sound });
     });
