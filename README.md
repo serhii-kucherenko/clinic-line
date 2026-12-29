@@ -21,6 +21,8 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 
 ## The numbers
 
+<p align="center"><img src="docs/numbers.png" width="100%" alt="Where each call with an emergency ended up. The same figures are in the table below."></p>
+
 <!-- numbers -->
 
 | Engine         | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
