@@ -3,6 +3,14 @@ import type { count } from "../src/count.ts";
 import { found } from "../src/symptoms.ts";
 import { Ears } from "./ears.ts";
 
+// Lets the speech model use more than one processor core. The page has to load once more for that,
+// so it does it at once, and only the first time.
+if ("serviceWorker" in navigator && !crossOriginIsolated && !sessionStorage.getItem("cores")) {
+  sessionStorage.setItem("cores", "asked");
+  navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true });
+  navigator.serviceWorker.register("cores.js").catch(() => undefined);
+}
+
 interface Clip {
   id: string;
   group: string;
@@ -248,8 +256,9 @@ const greet = (text = "Clinic line. Tell me what's wrong, in your own words.") =
   talk.replaceChildren(el("li", "line", text));
 };
 
+const you = (words: string) => add(el("li", "you", words || "(nothing heard)"));
+
 async function turn(plain: string, listed: string): Promise<Turn> {
-  add(el("li", "you", plain || "(nothing heard)"));
   const w = weigh({ plain, listed });
   if (plain !== listed || w.unsure.length) {
     const line = (label: string, text: string) => el("div", "", `${label}: `, ...written(text || "nothing"));
@@ -272,7 +281,9 @@ async function turn(plain: string, listed: string): Promise<Turn> {
 
 // An example until the visitor starts a call of their own.
 greet();
+you("I passed stool and felt odd");
 await turn("I passed stool and felt odd", "I passed out and felt odd");
+you("No, I said stool");
 await turn("No, I said stool", "No, I said stool");
 talk.prepend(el("li", "small", "Example call"));
 let over = true;
@@ -284,6 +295,7 @@ $<HTMLFormElement>("typed").addEventListener("submit", async (event) => {
   started = true;
   if (over) greet();
   input.value = "";
+  you(text);
   const reply = await turn(text, text);
   over = reply.step === "nurse" || reply.step === "visit";
 });
@@ -299,7 +311,15 @@ mic.addEventListener("click", async () => {
     await say("Clinic line. Tell me what's wrong, in your own words.");
     while (!over) {
       mic.textContent = "Listening";
-      const { plain, listed } = await ears.listen(() => (mic.textContent = "Comparing"));
+      let shown = false;
+      const { plain, listed } = await ears.listen(
+        () => (mic.textContent = "Listening twice"),
+        (words) => {
+          you(words);
+          shown = true;
+        },
+      );
+      if (!shown) you(plain);
       const reply = await turn(plain, listed);
       over = reply.step === "nurse" || reply.step === "visit";
       await say(reply.say);

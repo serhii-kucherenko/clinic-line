@@ -31,8 +31,18 @@ async function load(): Promise<void> {
   post({ ready: true });
 }
 
-async function write(input_features: Loose, start: number[]): Promise<string> {
-  const out: Loose = await model.generate({ inputs: input_features, decoder_input_ids: start, max_new_tokens: 80 });
+/** The slow half: turns the sound into what both listens read. Done once per sentence. */
+async function hear(sound: Float32Array): Promise<Loose> {
+  const { input_features } = await processor(sound);
+  const { encoder_outputs } = await model._prepare_encoder_decoder_kwargs_for_generation({
+    model_inputs: { input_features },
+    generation_config: { guidance_scale: null },
+  });
+  return { inputs: input_features, encoder_outputs };
+}
+
+async function write(heard: Loose, start: number[]): Promise<string> {
+  const out: Loose = await model.generate({ ...heard, decoder_input_ids: start, max_new_tokens: 80 });
   const tokens = [...out[0].tolist()].map(Number).slice(start.length);
   // "[BLANK_AUDIO]" and "(coughs)" are notes, not words.
   return processor.tokenizer
@@ -44,8 +54,10 @@ async function write(input_features: Loose, start: number[]): Promise<string> {
 self.onmessage = async ({ data }: MessageEvent<{ load?: true; sound?: Float32Array }>) => {
   try {
     if (data.load) return await load();
-    const { input_features } = await processor(data.sound);
-    post({ plain: await write(input_features, plain), listed: await write(input_features, listed) });
+    const heard = await hear(data.sound!);
+    const first = await write(heard, plain);
+    post({ first });
+    post({ plain: first, listed: await write(heard, listed) });
   } catch (error) {
     post({ error: String(error) });
   }

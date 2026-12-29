@@ -50,7 +50,7 @@ export class Sentence {
   }
 }
 
-type Answer = { ready: true } | { loaded: number; total: number } | { error: string } | Heard;
+type Answer = { ready: true } | { loaded: number; total: number } | { error: string } | { first: string } | Heard;
 
 export class Ears {
   #worker?: Worker;
@@ -103,8 +103,8 @@ export class Ears {
     });
   }
 
-  /** Hear one sentence, twice. */
-  async listen(compare: () => void): Promise<Heard> {
+  /** Hear one sentence, twice. `first` gets the words of the first listen while the second is still running. */
+  async listen(compare: () => void, first: (words: string) => void): Promise<Heard> {
     const sentence = new Sentence();
     const sound = await new Promise<Float32Array>((done) => {
       this.#tap!.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
@@ -120,6 +120,7 @@ export class Ears {
     return new Promise((done, fail) => {
       this.#worker!.onmessage = ({ data }: MessageEvent<Answer>) => {
         if ("error" in data) fail(new Error(data.error));
+        else if ("first" in data) first(data.first);
         else if ("plain" in data) done(data);
       };
       this.#worker!.postMessage({ sound });

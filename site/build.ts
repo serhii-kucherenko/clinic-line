@@ -74,6 +74,7 @@ await writeFile(
 );
 await cp(join(root, "site/page.css"), join(dist, "page.css"));
 await cp(join(root, "site/icon.svg"), join(dist, "icon.svg"));
+await cp(join(root, "site/cores.js"), join(dist, "cores.js"));
 const fonts = join(root, "node_modules");
 await mkdir(join(dist, "fonts"), { recursive: true });
 await cp(

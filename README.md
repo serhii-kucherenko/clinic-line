@@ -48,7 +48,7 @@ npm run serve     # the page, on http://localhost:4180
 npm run gate      # the release test, on all recordings
 ```
 
-The page plays the recordings and takes a call from your own microphone. The speech model for that runs inside your browser, so your voice stays on your computer. The first call downloads about 100 MB.
+The page plays the recordings and takes a call from your own microphone. The speech model for that runs inside your browser, so your voice stays on your computer. The first call downloads about 85 MB.
 
 ## How it is built
 
@@ -70,7 +70,7 @@ The page plays the recordings and takes a call from your own microphone. The spe
 - The numbers count what is mentioned, also in "no chest pain". Telling the two apart happens after that, in the call.
 - A question only helps if the caller answers it. The numbers don't measure that.
 - If both listens miss an emergency, so does the line. That happened 5 times in 151.
-- The microphone uses a smaller Whisper model than the test, because it has to fit in a browser.
+- The microphone uses Whisper base, a small model that fits in a browser. The numbers are not about that one, and it may never make this mistake for you.
 
 ## Licence
 

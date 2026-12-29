@@ -1,4 +1,4 @@
-/** Opens the built page in a real browser. The speech model is a stand-in; the microphone plays a made-up sound. */
+/** Opens the built page in a real browser. The speech model and the microphone are stand-ins. */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
@@ -12,7 +12,7 @@ let browser: Browser;
 
 before(async () => {
   await new Promise((ready) => server.stdout.once("data", ready));
-  browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+  browser = await chromium.launch();
 });
 after(async () => {
   await browser?.close();
@@ -27,18 +27,39 @@ const library = (heard: [string, string][]) => `
   export const AutoProcessor = { from_pretrained: async () => processor };
   export const WhisperForConditionalGeneration = { from_pretrained: async () => ({
     generation_config: { decoder_start_token_id: 1, no_timestamps_token_id: 2, prev_sot_token_id: 3 },
-    generate: async ({ decoder_input_ids }) => {
+    _prepare_encoder_decoder_kwargs_for_generation: async ({ model_inputs }) => ({ ...model_inputs, encoder_outputs: "sound" }),
+    generate: async ({ decoder_input_ids, encoder_outputs }) => {
+      if (encoder_outputs !== "sound") throw new Error("heard it again from the start");
       const want = at % 2 ? "3,7,8,1,2" : "1,2";
       if (String(decoder_input_ids) !== want) throw new Error("wrong start: " + decoder_input_ids);
       return [{ tolist: () => [...decoder_input_ids, 9] }];
     },
   }) };`;
 
+/** A microphone that beeps for a second, is quiet for two, and starts again. */
+function microphone(): void {
+  navigator.mediaDevices.getUserMedia = async () => {
+    const context = new AudioContext();
+    const tone = new OscillatorNode(context, { frequency: 800 });
+    const volume = new GainNode(context, { gain: 0 });
+    const out = context.createMediaStreamDestination();
+    tone.connect(volume).connect(out);
+    for (let at = 1; at < 120; at += 3) {
+      volume.gain.setValueAtTime(0.3, at);
+      volume.gain.setValueAtTime(0, at + 1);
+    }
+    tone.start();
+    await context.resume();
+    return out.stream;
+  };
+}
+
 async function open(heard?: [string, string][]): Promise<{ page: Page; errors: string[] }> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await context.addInitScript(microphone);
   await context.route("https://cdn.jsdelivr.net/**", (route) =>
     heard
       ? route.fulfill({
@@ -49,6 +70,8 @@ async function open(heard?: [string, string][]): Promise<{ page: Page; errors: s
       : route.abort(),
   );
   await page.goto(`http://localhost:${PORT}/`);
+  // The page loads a second time to get more processor cores.
+  await page.waitForFunction(() => crossOriginIsolated && document.querySelectorAll(".slip").length === 3);
   return { page, errors };
 }
 

@@ -46,7 +46,7 @@
             never sent anywhere: the model runs inside this page.
           </p>
           <button id="mic" type="button">Start the call</button>
-          <p class="small" id="mic-note">The first call downloads the speech model, about 100 MB.</p>
+          <p class="small" id="mic-note">The first call downloads the speech model, about 85 MB.</p>
           <form id="typed">
             <label for="words">No microphone? Type it</label>
             <div>
@@ -114,7 +114,10 @@
             Not every model does this. Whisper large turbo, a bigger one, made 2 false alarms with the same list. You
             only know about yours once you test it.
           </li>
-          <li>The microphone uses a different, smaller model than the test, because it has to fit in a browser.</li>
+          <li>
+            The microphone uses Whisper base, a small model that fits in a browser. The numbers above are not about that
+            one, and it may never make this mistake for you.
+          </li>
         </ul>
       </section>
     </main>
