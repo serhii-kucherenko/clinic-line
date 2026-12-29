@@ -57,6 +57,7 @@ The page plays the recordings and takes a call from your own microphone. The spe
 | [`src/line.ts`](src/line.ts)         | The line: compares the two listens, asks, decides. Fixed rules, no model                                |
 | [`src/symptoms.ts`](src/symptoms.ts) | The emergency words, and how "no chest pain" is told apart from "chest pain"                            |
 | [`site/`](site)                      | The page. `ears.ts` is the microphone, `listen.ts` runs the speech model                                |
+| [`voice/`](voice)                    | Records the sentences the line says. The files are in `data/voice`                                      |
 | [`suite/`](suite)                    | The release test for Plumbline                                                                          |
 | [`measurements/`](measurements)      | How the speech models were measured. [`PLAN.md`](measurements/PLAN.md) was written before any model ran |
 | [`data/`](data)                      | Every transcript behind the numbers, with names, addresses and birth dates taken out                    |
