@@ -30,6 +30,8 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 
 <!-- /numbers -->
 
+I set the limits of the check on these two lines, so they show that it can work, not that it works everywhere. The test on milder lines and other engines, with limits that can't change any more, is written down in [`CANT-HEAR.md`](measurements/CANT-HEAR.md) and still running.
+
 ## A test you can run on your own engine
 
 Play the calls to your engine twice, the second time with [the word list](src/symptoms.ts), and write one line of JSON for each recording:

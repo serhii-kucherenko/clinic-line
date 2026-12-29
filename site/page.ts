@@ -263,7 +263,7 @@ const total = (pick: (r: Result) => number) => bad.reduce((n, r) => n + pick(r),
 $("proof-title").textContent =
   `${total((r) => r.rows[0]!.lost)} emergencies lost without a word. Asked twice, ${total((r) => r.rows[2]!.lost)}.`;
 $("proof-lead").textContent =
-  `The same recorded calls, played to free speech models over lines that get worse. Each bar is every call with an emergency in it: where did it end up?`;
+  `The same recorded calls, played to a speech model over a good line and a bad one. Each bar is every call with an emergency in it: where did it end up?`;
 $("results").append(
   el(
     "p",
