@@ -25,6 +25,7 @@ export function numbers(): string {
       `${plain!.lost}`,
       ours ? `**${ours.lost}**` : "takes no word list",
       ours ? `${ours.again + ours.againNone}` : "",
+      r.test === "failed" ? "**failed**" : (r.test ?? ""),
     ];
   });
   return table([
@@ -36,6 +37,7 @@ export function numbers(): string {
       "Lost without a word",
       "Lost when asked twice",
       "Said it can't hear",
+      "Test",
     ],
     ...rows,
   ]);

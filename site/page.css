@@ -544,6 +544,18 @@ form button {
 .row span {
   font-size: 15px;
 }
+.row em {
+  display: table;
+  margin-top: 6px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 15px;
+}
+.row em.failed {
+  background: var(--red);
+  color: #fff;
+  padding: 2px 9px;
+}
 .measure {
   display: grid;
   grid-template-columns: 100px minmax(0, 1fr);

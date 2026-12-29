@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fresh } from "../docs/numbers.ts";
 import { readSet, results, SETS } from "../data/sets.ts";
-import { came, COMMON, deaf } from "../src/count.ts";
+import { came, COMMON, deaf, passes } from "../src/count.ts";
 import { judge } from "../src/line.ts";
 import { mentions } from "../src/symptoms.ts";
 
@@ -57,11 +57,27 @@ test("the line never sends a nurse where neither single listen would", () => {
 test("the calls on the page are in the measurements, word for word", () => {
   const calls = JSON.parse(readFileSync(join(root, "data/calls.json"), "utf8"));
   for (const call of calls)
-    for (const [line, heard] of Object.entries(call.lines) as ["good" | "a4", { plain: string; listed: string }][]) {
+    for (const [line, heard] of Object.entries(call.lines) as [
+      "good" | "a1" | "a4",
+      { plain: string; listed: string },
+    ][]) {
       const r = readSet(line, "qwen").find((x) => x.id === call.id)!;
       assert.deepEqual([heard.plain, heard.listed], [r.plain, r.listed], `${call.id} ${line}`);
       assert.ok(existsSync(join(root, `data/calls/${call.id}-${line}.mp3`)));
     }
+});
+
+test("a line passes only when it reaches every mark", () => {
+  const set = (lost: number, alarm: number, againNone: number) => ({
+    clips: 1000,
+    emergencies: 100,
+    rows: ["plain", "listed", "line"].map((name) => ({ name, nurse: 0, again: 0, lost, alarm, againNone, visit: 0 })),
+  });
+  assert.equal(passes(set(6, 5, 30), true), true);
+  assert.equal(passes(set(7, 0, 0), true), false);
+  assert.equal(passes(set(0, 6, 0), true), false);
+  assert.equal(passes(set(0, 0, 31), true), false);
+  assert.equal(passes(set(0, 0, 900), false), true);
 });
 
 test("the readme has the newest numbers", () => {

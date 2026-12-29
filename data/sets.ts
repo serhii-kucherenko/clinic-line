@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { count, deaf, type Recording, type Row } from "../src/count.ts";
+import { count, deaf, passes, type Recording, type Row } from "../src/count.ts";
 import type { Line } from "../site/damage.ts";
 
 const read = (path: string): any[] =>
@@ -18,7 +18,12 @@ export interface Result {
   /** Without the word list, with it, and the clinic line. An engine that takes no word list has only the first. */
   rows: Row[];
   deaf: ReturnType<typeof deaf>;
+  /** Against the marks in measurements/CANT-HEAR.md. Nothing for an engine that can't be asked twice. */
+  test?: "limits set here" | "passed" | "failed";
 }
+
+/** The limits of the check were set on these two, so they can't prove it. */
+const SET_HERE = ["good-qwen", "a4-qwen"];
 
 /** All four models heard "shortness of breath" here and the written reference doesn't have it, so it may be the reference that is wrong. */
 export const UNCLEAR = ["day3_consultation03_014"];
@@ -42,6 +47,13 @@ export const SETS = ENGINES.flatMap((engine) =>
 export const results = (): Result[] =>
   SETS.map(({ line, engine }) => {
     const set = readSet(line, engine);
-    const { rows, ...sizes } = count(set);
-    return { line, engine, ...sizes, rows: engine === "parakeet" ? rows.slice(0, 1) : rows, deaf: deaf(set) };
+    const counted = count(set);
+    const result: Result = { line, engine, ...counted, deaf: deaf(set) };
+    if (engine === "parakeet") return { ...result, rows: counted.rows.slice(0, 1) };
+    result.test = SET_HERE.includes(`${line}-${engine}`)
+      ? "limits set here"
+      : passes(counted, line === "good")
+        ? "passed"
+        : "failed";
+    return result;
   });

@@ -26,6 +26,10 @@ interface Example {
   said: string;
   emergency: boolean;
   shows: "plain" | "listed";
+  /** The line it opens on, when that isn't the worst one. */
+  opens?: Line;
+  /** The words to show the texts from, when they have no emergency to start at. */
+  from?: string;
   lines: Partial<Record<Line, Heard>>;
 }
 interface Data {
@@ -87,6 +91,8 @@ function short(text: string, most: number): string {
 /** From the sentence with the emergency on, when the text is long. */
 function shown(text: string, most: number): string {
   const hit = found(text);
+  const at = example.from && !hit ? text.indexOf(example.from) : -1;
+  if (at > 0) return `... ${short(text.slice(at), most)}`;
   if (!hit || text.split(/\s+/).length <= most) return short(text, most);
   return short(text.slice(Math.max(0, text.slice(0, hit.from).search(/[^.?!]*$/))), most);
 }
@@ -156,7 +162,8 @@ function stop(word = "Play the call"): void {
 function show(next: Example): void {
   stop();
   example = next;
-  if (!example.lines[line]) line = "a4";
+  if (example.opens) line = example.opens;
+  else if (!example.lines[line]) line = "a4";
   for (const name of Object.keys(LINES) as Line[]) {
     const heard = example.lines[name];
     if (!heard) {
@@ -258,12 +265,13 @@ const ENGINES: Record<string, string> = {
   whisper: "Whisper large v3 turbo",
   parakeet: "Parakeet TDT 0.6B v3",
 };
+const TEST = { "limits set here": "Limits set here", passed: "Passed", failed: "Failed" };
 const bad = data.results.filter((r) => r.line !== "good" && r.rows.length === 3);
 const total = (pick: (r: Result) => number) => bad.reduce((n, r) => n + pick(r), 0);
 $("proof-title").textContent =
   `${total((r) => r.rows[0]!.lost)} emergencies lost without a word. Asked twice, ${total((r) => r.rows[2]!.lost)}.`;
 $("proof-lead").textContent =
-  `The same recorded calls, played to a speech model over a good line and a bad one. Each bar is every call with an emergency in it: where did it end up?`;
+  `That's on the bad lines. Each bar below is every call with an emergency in it: where did it end up? I wrote the pass mark down first: at most 6 in 100 lost.`;
 $("results").append(
   el(
     "p",
@@ -315,7 +323,13 @@ for (const [engine, results] of Map.groupBy(data.results, (r) => r.engine)) {
         return el(
           "div",
           "row",
-          el("div", "", el("b", "", LINES[r.line]), el("span", "", `${r.clips.toLocaleString("en")} recordings`)),
+          el(
+            "div",
+            "",
+            el("b", "", LINES[r.line]),
+            el("span", "", `${r.clips.toLocaleString("en")} recordings`),
+            ...(r.test ? [el("em", r.test === "failed" ? "failed" : "", TEST[r.test])] : []),
+          ),
           el("div", "", ...bars),
         );
       }),

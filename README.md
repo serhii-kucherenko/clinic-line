@@ -4,7 +4,7 @@
 
 On a bad line, a speech model doesn't go quiet. It writes a normal sentence that nobody said, and the call goes down as a normal visit. No error, no low score, nothing to look at afterwards.
 
-This clinic phone line catches that with one trick: **it asks twice.** A model that heard you writes the same words again. A model that is making it up writes something new.
+This clinic phone line has one trick: **it asks twice.** A model that heard you writes the same words again. A model that is making it up mostly writes something new.
 
 | The same call, over a bad line | What the AI wrote                                      |
 | ------------------------------ | ------------------------------------------------------ |
@@ -25,15 +25,20 @@ This clinic phone line catches that with one trick: **it asks twice.** A model t
 
 <!-- numbers -->
 
-| Engine                 | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear |
-| ---------------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ |
-| Qwen3-ASR 0.6B         | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 |
-| Qwen3-ASR 0.6B         | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                |
-| Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  |
+| Engine                 | Line                               | Recordings | With an emergency | Lost without a word | Lost when asked twice | Said it can't hear | Test            |
+| ---------------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ | --------------- |
+| Qwen3-ASR 0.6B         | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 | limits set here |
+| Qwen3-ASR 0.6B         | People talking behind you          | 200        | 59                | 42                  | **9**                 | 119                | **failed**      |
+| Qwen3-ASR 0.6B         | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                | limits set here |
+| Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  | passed          |
 
 <!-- /numbers -->
 
-I set the limits of the check on the two Qwen rows, so those show that it can work, not that it works everywhere. Whisper is the first engine it hadn't seen, and it passed: the pass marks were written down first, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). The recordings are the same, though, only the engine is new. Milder bad lines, which the check hasn't seen either, are still being tested.
+**It failed one test, and that's the useful part.** I wrote the rule and its pass marks down before playing it a line it hadn't seen: at most 6 of 100 emergencies lost, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). With people talking behind the caller it lost 9 of 59, so 15 of 100. That's far fewer than the 42 a phone AI loses, and it sent nobody to a nurse for nothing, but it isn't enough.
+
+Why: when a line is only half bad, both listens can get the same word wrong. "When I feel the shortness of breath" became "when I see the whole thing" and "when I feel the whole". Close enough to match, and the emergency is gone. You can play that call on the page.
+
+So asking twice catches a line that's really broken. On a half bad line it helps, but it can't be the only safety net. I haven't touched the limits to make it pass. The two rows marked "limits set here" are where they come from, so those two prove nothing by themselves.
 
 ## A test you can run on your own engine
 
@@ -53,11 +58,13 @@ It tells you how many emergencies were lost without a word, how many calls would
 
 [Plumbline](https://github.com/serhii-kucherenko/plumbline), my test bench for AI agents, plays every recording to a new version of the line. It blocks the version if it sends a nurse for something nobody said, or loses an emergency that the version before it caught. It runs on every pull request.
 
+SHIP means it is safer than the version before it. It doesn't mean it passes everywhere: see the failed row above.
+
 <!-- gate -->
 
 | New version                    | Verdict   | Calls sent to a nurse for nothing | Emergencies it lost that were caught before |
 | ------------------------------ | --------- | --------------------------------- | ------------------------------------------- |
-| Phone AI + emergency word list | **BLOCK** | 139                               | 0                                           |
+| Phone AI + emergency word list | **BLOCK** | 175                               | 0                                           |
 | Clinic line                    | **SHIP**  | 0                                 | 0                                           |
 
 <!-- /gate -->
@@ -91,6 +98,7 @@ On the page you can switch a real recording between a good and a bad line while 
 - This is a demo, not a medical device.
 - The calls are [practice consultations](https://github.com/babylonhealth/primock57) played by doctors and volunteers, not real patients. I made the lines bad myself.
 - Some of the words are the doctor's. The numbers count what is mentioned, whoever says it, also in "no chest pain".
+- When both listens get a word wrong in the same way, the line doesn't notice. That's how it failed with people talking behind the caller.
 - The numbers look at one recording at a time. They don't show whether a caller is heard better the second time.
 - Only free speech models are in the numbers. Some paid ones forbid publishing test results in their terms, so test yours yourself.
 
