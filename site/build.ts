@@ -1,5 +1,5 @@
 /** Builds the page into dist/. Plain files, no bundler: Node takes the types out. */
-import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
@@ -11,7 +11,6 @@ const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
 const read = (path: string) => readFile(join(root, path), "utf8");
 
-await rm(dist, { recursive: true, force: true });
 for (const file of ["src/symptoms.ts", "src/line.ts", "site/page.ts", "site/ears.ts", "site/listen.ts"]) {
   const out = join(dist, file.replace(/\.ts$/, ".js"));
   await mkdir(dirname(out), { recursive: true });
@@ -41,8 +40,33 @@ const sets = Object.entries({ eka: "Eka", primock57: "PriMock57" })
     const counted = count(readSet(name));
     return { ...counted, name: title, rows: [...counted.rows, ...whisper(name)] };
   });
+// The recordings on the page, in this order, with the words for their buttons. All 20 are in data/clips.json.
+const SHOWN: Record<string, Record<string, string>> = {
+  "Nobody mentioned an emergency": {
+    day1_consultation09_005: "a tummy pain",
+    day5_consultation05_001: "a pain in my lower tummy",
+    day5_consultation02_007: "when you pass stool",
+    day3_consultation07_002: "the inside of the elbow",
+    day3_consultation10_008: "reached out",
+    day3_consultation09_006: "my knuckles",
+  },
+  "Someone did": {
+    day2_consultation07_003: "someone's sitting on my chest",
+    day3_consultation01_008: "I can't breathe that well",
+    day5_consultation07_016: "shortness of breath, chest pain",
+    day4_consultation02_011: "short of breath, sometimes",
+  },
+};
+const all: { id: string }[] = await json("clips");
+const clips = Object.entries(SHOWN).flatMap(([group, labels]) =>
+  Object.entries(labels).map(([id, label]) => {
+    const clip = all.find((c) => c.id === id);
+    if (!clip) throw new Error(`data/clips.json has no ${id}`);
+    return { ...clip, group, label };
+  }),
+);
 const gate = existsSync(join(root, "data/gate.json")) ? await json("gate") : [];
-const data = JSON.stringify({ clips: await json("clips"), gate, sets });
+const data = JSON.stringify({ clips, gate, sets });
 // "<" is written as an escape so no text in the data can close the script tag.
 await writeFile(
   join(dist, "index.html"),
@@ -51,7 +75,7 @@ await writeFile(
 await cp(join(root, "site/page.css"), join(dist, "page.css"));
 await cp(join(root, "site/icon.svg"), join(dist, "icon.svg"));
 const fonts = join(root, "node_modules");
-await mkdir(join(dist, "fonts"));
+await mkdir(join(dist, "fonts"), { recursive: true });
 await cp(
   join(fonts, "@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2"),
   join(dist, "fonts/archivo.woff2"),

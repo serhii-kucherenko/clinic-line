@@ -163,7 +163,6 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 2vw, 28px);
-  align-items: start;
 }
 .slip {
   background: var(--pad);
@@ -296,13 +295,21 @@ button {
     opacity: 0;
   }
 }
-.more {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 18px;
-  align-items: center;
-}
 .clips {
+  display: grid;
+  gap: 18px;
+}
+.group {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 10px 20px;
+}
+.group p {
+  font-weight: 700;
+  line-height: 1.25;
+  padding-top: 11px;
+}
+.group div {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -612,6 +619,12 @@ form button {
   background: var(--pad);
 }
 @media (max-width: 860px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .group p {
+    padding: 0;
+  }
   .head,
   .speak,
   .gate {

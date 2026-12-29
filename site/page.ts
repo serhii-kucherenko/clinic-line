@@ -5,12 +5,15 @@ import { Ears } from "./ears.ts";
 
 interface Clip {
   id: string;
-  kind: string;
+  group: string;
+  label: string;
+  emergency: boolean;
+  speaker: "doctor" | "patient" | null;
   said: string;
   plain: string;
   listed: string;
-  audio?: string;
-  seconds?: number;
+  audio: string;
+  seconds: number;
 }
 interface Data {
   gate: { line: string; verdict: string; invented: number; lost: number }[];
@@ -72,17 +75,18 @@ const audio = $<HTMLAudioElement>("audio");
 /** What a line that trusts a single listen would do. */
 const alone = (text: string): Turn => new Call().hear({ plain: text, listed: text });
 
-function verdict(step: Step, clip: Clip): [string, string, boolean] {
-  const real = clip.kind !== "invented";
-  if (step === "nurse") return real ? ["RIGHT", "real emergency", true] : ["FALSE ALARM", "nobody said that", false];
+function verdict(step: Step, { emergency }: Clip): [string, string, boolean] {
   if (step === "ask") return ["ASKS", "before it acts", true];
-  return real && clip.kind !== "ordinary" ? ["MISSED", "real emergency", false] : ["RIGHT", "no emergency", true];
+  if (emergency) return step === "nurse" ? ["RIGHT", "real emergency", true] : ["MISSED", "real emergency", false];
+  return step === "nurse" ? ["FALSE ALARM", "nobody said that", false] : ["RIGHT", "no emergency", true];
 }
 
 function show(next: Clip): void {
   stop();
   clip = next;
-  $("said").textContent = clip.said;
+  // The transcript has loose commas where a speaker hesitates.
+  $("said").textContent = clip.said.replace(/\s*,(?:\s*,)*/g, ",");
+  $("who").textContent = clip.speaker ? `The ${clip.speaker} said` : "What was said";
   const plain = alone(clip.plain);
   const listed = alone(clip.listed);
   const ours = new Call().hear(clip);
@@ -93,9 +97,9 @@ function show(next: Clip): void {
     slip("Phone AI + emergency word list", "The usual fix", clip.listed, listed.step, verdict(listed.step, clip)),
     third,
   );
-  for (const b of $("clips").children)
-    b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.id === clip.id));
-  audio.src = clip.audio ?? "";
+  for (const b of $("clips").querySelectorAll("button"))
+    b.setAttribute("aria-pressed", String(b.dataset.id === clip.id));
+  audio.src = clip.audio;
 }
 
 let timers: ReturnType<typeof setTimeout>[] = [];
@@ -117,12 +121,9 @@ async function play(): Promise<void> {
   $("play-word").textContent = "Stop";
   const slips = [...$("slips").children] as HTMLElement[];
   if (!still.matches) slips.forEach((s) => s.classList.add("wait"));
-  let seconds = clip.seconds ?? 2.5;
-  if (clip.audio) {
-    audio.currentTime = 0;
-    await audio.play().catch(() => undefined);
-    if (Number.isFinite(audio.duration)) seconds = audio.duration;
-  }
+  audio.currentTime = 0;
+  await audio.play().catch(() => undefined);
+  const seconds = Number.isFinite(audio.duration) ? audio.duration : clip.seconds;
   const at = (s: number, run: () => void) => timers.push(setTimeout(run, s * 1000));
   const write = (s: HTMLElement, from: number, over: number) => {
     const words = [...s.querySelectorAll(".wrote i")];
@@ -158,15 +159,18 @@ function say(text: string): Promise<void> {
 }
 
 $("play").addEventListener("click", play);
-for (const c of data.clips) {
-  const b = el("button", "", c.kind === "invented" ? `"${c.said}"` : c.said) as HTMLButtonElement;
-  b.type = "button";
-  b.dataset.id = c.id;
-  b.addEventListener("click", () => {
-    show(c);
-    void play();
+for (const [group, clips] of Map.groupBy(data.clips, (c) => c.group)) {
+  const buttons = clips.map((c) => {
+    const b = el("button", "", c.label) as HTMLButtonElement;
+    b.type = "button";
+    b.dataset.id = c.id;
+    b.addEventListener("click", () => {
+      show(c);
+      void play();
+    });
+    return b;
   });
-  $("clips").append(b);
+  $("clips").append(el("div", "group", el("p", "", group), el("div", "", ...buttons)));
 }
 show(clip);
 

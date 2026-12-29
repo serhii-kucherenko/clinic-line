@@ -15,7 +15,7 @@ try {
   await page.locator("#speak").screenshot({ path: join(root, "docs/call.png") });
   // The picture that shows when someone shares the link.
   await page.setViewportSize({ width: 1200, height: 630 });
-  await page.addStyleTag({ content: ".top,.player,.more{display:none!important}.hero{padding-top:44px!important}" });
+  await page.addStyleTag({ content: ".top,.player,.clips{display:none!important}.hero{padding-top:44px!important}" });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: join(root, "docs/social.png") });
 } finally {
