@@ -1,4 +1,5 @@
 import { Call, weigh, type Step, type Turn } from "../src/line.ts";
+import type { count } from "../src/count.ts";
 import { found } from "../src/symptoms.ts";
 import { Ears } from "./ears.ts";
 
@@ -11,20 +12,10 @@ interface Clip {
   audio?: string;
   seconds?: number;
 }
-interface Row {
-  name: string;
-  note: string;
-  acted: number;
-  asked: number;
-  missed: number;
-  invented: number;
-  askedInvented: number;
-  ours?: boolean;
-}
 interface Data {
   gate: { line: string; verdict: string; invented: number; lost: number }[];
   clips: Clip[];
-  sets: Record<string, { name: string; sessions: number; clips: number; mentions: number; rows: Row[] }>;
+  sets: ({ name: string } & ReturnType<typeof count>)[];
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -180,7 +171,7 @@ for (const c of data.clips) {
 show(clip);
 
 // The numbers.
-for (const set of Object.values(data.sets)) {
+for (const set of data.sets) {
   const pct = (n: number) => `${(100 * n) / set.mentions}%`;
   const rows = set.rows.map((r) => {
     const bar = el(
@@ -218,10 +209,10 @@ for (const set of Object.values(data.sets)) {
     ),
   );
 }
-const main = Object.values(data.sets)[0]!;
+const main = data.sets.at(-1)!;
 $("proof-lead").textContent =
   `${main.sessions} recorded practice consultations, ${main.mentions} emergency symptoms, phone quality. All three rows use the same small speech model.`;
-const NAMES: Record<string, string> = { listed: "Small model + word list", twice: "Clinic line" };
+const NAMES: Record<string, string> = { listed: "Phone AI + word list", twice: "Clinic line" };
 for (const g of data.gate) {
   const why = g.invented
     ? `Sent a nurse for ${g.invented} emergencies nobody mentioned`

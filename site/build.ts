@@ -4,6 +4,9 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
 
+import { hasSet, readSet } from "../data/sets.ts";
+import { count, type Row } from "../src/count.ts";
+
 const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
 const read = (path: string) => readFile(join(root, path), "utf8");
@@ -15,11 +18,31 @@ for (const file of ["src/symptoms.ts", "src/line.ts", "site/page.ts", "site/ears
   await writeFile(out, stripTypeScriptTypes(await read(file)).replace(/(from ["']\.[^"']+)\.ts/g, "$1.js"));
 }
 const json = async (name: string) => JSON.parse(await read(`data/${name}.json`));
-const data = JSON.stringify({
-  clips: await json("clips"),
-  gate: existsSync(join(root, "data/gate.json")) ? await json("gate") : [],
-  ...(await json("summary")),
-});
+// Whisper's full text isn't in this repository, so its row comes from the counted results.
+const whisper = (name: string): Row[] => {
+  const w = raw.sets[name]?.systems["4_whisper_kw"];
+  if (!w) return [];
+  return [
+    {
+      name: "Bigger model + word list",
+      note: "Whisper large v3 turbo",
+      acted: w.caught,
+      asked: 0,
+      missed: w.missed,
+      invented: w.invented,
+      askedInvented: 0,
+    },
+  ];
+};
+const raw = await json("summary-raw");
+const sets = Object.entries({ eka: "Eka", primock57: "PriMock57" })
+  .filter(([name]) => hasSet(name))
+  .map(([name, title]) => {
+    const counted = count(readSet(name));
+    return { ...counted, name: title, rows: [...counted.rows, ...whisper(name)] };
+  });
+const gate = existsSync(join(root, "data/gate.json")) ? await json("gate") : [];
+const data = JSON.stringify({ clips: await json("clips"), gate, sets });
 // "<" is written as an escape so no text in the data can close the script tag.
 await writeFile(
   join(dist, "index.html"),

@@ -1,0 +1,14 @@
+[
+  {
+    "line": "listed",
+    "verdict": "BLOCK",
+    "invented": 9,
+    "lost": 8
+  },
+  {
+    "line": "twice",
+    "verdict": "SHIP",
+    "invented": 0,
+    "lost": 0
+  }
+]

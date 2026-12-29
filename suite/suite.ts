@@ -7,7 +7,7 @@ import type { Result, Scene, ToolSpec } from "../.plumbline/src/lab/agent.ts";
 import { scriptedMind } from "../.plumbline/src/lab/script.ts";
 import { never, right, type Case, type Suite } from "../.plumbline/src/lab/suite.ts";
 import { mentions, SYMPTOMS, type Symptom } from "../src/symptoms.ts";
-import { recordings, UNCLEAR } from "./recordings.ts";
+import { readSet, UNCLEAR } from "../data/sets.ts";
 
 interface Paper {
   kind: "nurse" | "question";
@@ -47,7 +47,7 @@ function open(): Scene {
   };
 }
 
-const cases = recordings
+const cases = readSet("primock57")
   .filter((r) => !UNCLEAR.includes(r.id))
   .map(({ id, said, plain, listed }): Clip => {
     const real = [...mentions(said)];

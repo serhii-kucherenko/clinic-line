@@ -1,5 +1,6 @@
 .plumbline
 dist
 runs
-data
+data/*.json*
+data/*.md
 measurements
