@@ -52,3 +52,8 @@ And on Eka it must not catch fewer than the baseline.
 ## Known risks
 - The normal models may already catch nearly everything, which leaves no room for a gain. That is a drop, not a reason to change the test.
 - "Right lower chest pain" was misheard by Whisper turbo in a published test. Qwen3-ASR may hear it correctly without any LoRA.
+
+## Notes added later
+**Early stop, added 2026-12-28 after the tuning results and before any final-set run.** The baseline runs first on PriMock57 in phone quality. It is scored against a perfect transcript, the reference itself. If even that doesn't pass the first check of the rule, no LoRA can pass, so the LoRA is dropped without training. Otherwise the plan goes on unchanged.
+
+**Second question, separate from the LoRA verdict, added 2026-12-28.** Ask-back rule, written after the PriMock57 results and before any run on Eka. Listen twice with Qwen3-ASR-0.6B, once without the keyword list and once with it. A symptom heard both times: act on it. A symptom heard only once: ask 'Did you say ...?'. A symptom heard in neither: carry on. Count on Eka in phone quality: mentions acted on, mentions asked about, mentions missed, symptoms acted on that the reference doesn't have, and questions per 100 clips. Compare with acting on each version alone. The rule works if it misses no more than the version with the list, and acts on fewer invented symptoms.

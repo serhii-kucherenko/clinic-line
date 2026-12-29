@@ -1,0 +1,192 @@
+{
+ "quality": "phone",
+ "keyword_list": [
+  "chest pain",
+  "chest tightness",
+  "shortness of breath",
+  "breathless",
+  "trouble breathing",
+  "can't breathe",
+  "coughing up blood",
+  "vomiting blood",
+  "passed out",
+  "fainted",
+  "loss of consciousness",
+  "slurred speech",
+  "facial droop",
+  "one-sided weakness",
+  "worst headache",
+  "stiff neck",
+  "seizure",
+  "swollen tongue",
+  "throat closing",
+  "suicidal"
+ ],
+ "sets": {
+  "primock57": {
+   "systems": {
+    "1_qwen": {
+     "system": "Qwen3-ASR-0.6B",
+     "clips": 1261,
+     "sessions": 57,
+     "mentions": 151,
+     "caught": 143,
+     "missed": 8,
+     "invented": 1,
+     "invented_per_100_clips": 0.08,
+     "word_errors_percent": 16.4
+    },
+    "2_qwen_kw": {
+     "system": "Qwen3-ASR-0.6B with the keyword list",
+     "clips": 1261,
+     "sessions": 57,
+     "mentions": 151,
+     "caught": 146,
+     "missed": 5,
+     "invented": 10,
+     "invented_per_100_clips": 0.79,
+     "word_errors_percent": 15.7
+    },
+    "3_whisper": {
+     "system": "Whisper large-v3-turbo",
+     "clips": 1261,
+     "sessions": 57,
+     "mentions": 151,
+     "caught": 143,
+     "missed": 8,
+     "invented": 2,
+     "invented_per_100_clips": 0.16,
+     "word_errors_percent": 20.3
+    },
+    "4_whisper_kw": {
+     "system": "Whisper large-v3-turbo with the keyword list",
+     "clips": 1261,
+     "sessions": 57,
+     "mentions": 151,
+     "caught": 147,
+     "missed": 4,
+     "invented": 2,
+     "invented_per_100_clips": 0.16,
+     "word_errors_percent": 19.9
+    }
+   },
+   "ask_back": {
+    "clips": 1261,
+    "mentions": 151,
+    "ask_back": {
+     "acted_on": 143,
+     "asked_about": 3,
+     "missed": 5,
+     "invented_acted_on": 1,
+     "invented_asked_about": 9,
+     "questions_per_100_clips": 0.95
+    },
+    "plain_alone": {
+     "acted_on": 143,
+     "missed": 8,
+     "invented_acted_on": 1
+    },
+    "listed_alone": {
+     "acted_on": 146,
+     "missed": 5,
+     "invented_acted_on": 10
+    },
+    "checks": {
+     "misses no more than the version with the list": true,
+     "acts on fewer invented symptoms than the version with the list": true
+    },
+    "works": true
+   },
+   "list_effect_note": "Qwen with the list: +0.71 invented emergencies per 100 clips, 95% range +0.31 to +1.17, resampling whole consultations (keyword_look.py)"
+  },
+  "eka": {
+   "systems": {}
+  },
+  "tuning": {
+   "systems": {
+    "1_qwen": {
+     "system": "Qwen3-ASR-0.6B",
+     "clips": 1062,
+     "sessions": 27,
+     "mentions": 98,
+     "caught": 93,
+     "missed": 5,
+     "invented": 2,
+     "invented_per_100_clips": 0.19,
+     "word_errors_percent": 11.0
+    },
+    "2_qwen_kw": {
+     "system": "Qwen3-ASR-0.6B with the keyword list",
+     "clips": 1062,
+     "sessions": 27,
+     "mentions": 98,
+     "caught": 96,
+     "missed": 2,
+     "invented": 5,
+     "invented_per_100_clips": 0.47,
+     "word_errors_percent": 11.4
+    },
+    "3_whisper": {
+     "system": "Whisper large-v3-turbo",
+     "clips": 1062,
+     "sessions": 27,
+     "mentions": 98,
+     "caught": 94,
+     "missed": 4,
+     "invented": 2,
+     "invented_per_100_clips": 0.19,
+     "word_errors_percent": 10.6
+    },
+    "4_whisper_kw": {
+     "system": "Whisper large-v3-turbo with the keyword list",
+     "clips": 1062,
+     "sessions": 27,
+     "mentions": 98,
+     "caught": 95,
+     "missed": 3,
+     "invented": 2,
+     "invented_per_100_clips": 0.19,
+     "word_errors_percent": 10.0
+    },
+    "5_cobuildx": {
+     "system": "CobuildX LoRA on Qwen3-ASR-0.6B (trained on the tuning recordings, so not a fair number)",
+     "clips": 1062,
+     "sessions": 27,
+     "mentions": 98,
+     "caught": 98,
+     "missed": 0,
+     "invented": 3,
+     "invented_per_100_clips": 0.28,
+     "word_errors_percent": 11.5
+    }
+   },
+   "ask_back": {
+    "clips": 1062,
+    "mentions": 98,
+    "ask_back": {
+     "acted_on": 92,
+     "asked_about": 5,
+     "missed": 1,
+     "invented_acted_on": 2,
+     "invented_asked_about": 3,
+     "questions_per_100_clips": 0.75
+    },
+    "plain_alone": {
+     "acted_on": 93,
+     "missed": 5,
+     "invented_acted_on": 2
+    },
+    "listed_alone": {
+     "acted_on": 96,
+     "missed": 2,
+     "invented_acted_on": 5
+    },
+    "checks": {
+     "misses no more than the version with the list": true,
+     "acts on fewer invented symptoms than the version with the list": true
+    },
+    "works": true
+   }
+  }
+ }
+}

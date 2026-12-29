@@ -1,0 +1,21 @@
+# id  kind   (day1_consultation05_017 is left out: a first name is said in it. day3_consultation03_014 is left out: its reference may be wrong.)
+day1_consultation09_005 invented
+day5_consultation05_001 invented
+day2_consultation08_006 invented
+day3_consultation04_001 invented
+day3_consultation07_002 invented
+day2_consultation03_007 invented
+day3_consultation10_008 invented
+day5_consultation02_007 invented
+day2_consultation06_004 saved
+day5_consultation07_016 saved
+day1_consultation04_009 missed
+day4_consultation02_011 missed
+day4_consultation09_015 missed
+day5_consultation10_009 missed
+day2_consultation07_003 right
+day2_consultation06_002 right
+day3_consultation01_008 right
+day3_consultation09_006 right
+day1_consultation07_001 right
+day5_consultation06_016 right
