@@ -107,6 +107,11 @@ test("a spoken call is heard twice, asked about, and settled", async () => {
     ["a tummy pain", "a chest pain"],
     ["No, tummy", "No, tummy"],
   ]);
+  const spoken: string[] = [];
+  page.on("response", (r) => {
+    const file = /\/voice\/(.+)$/.exec(r.url())?.[1];
+    if (file && r.ok() && spoken.at(-1) !== file) spoken.push(file);
+  });
   await page.click("#mic");
   await page.waitForFunction(() => document.getElementById("mic")!.textContent === "Call again", undefined, {
     timeout: 90_000,
@@ -115,6 +120,10 @@ test("a spoken call is heard twice, asked about, and settled", async () => {
   assert.match(talk, /Without the list: a tummy pain/);
   assert.match(talk, /Did you say you have chest pain\?/);
   assert.match(talk, /Visit booked/);
+  assert.deepEqual(
+    spoken.map((f) => f.slice(0, 20)),
+    ["clinic-line-tell-me-", "did-you-say-you-have", "thank-you-that-can-w"],
+  );
   assert.deepEqual(errors, []);
 });
 

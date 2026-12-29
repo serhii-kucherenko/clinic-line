@@ -52,6 +52,16 @@ const NURSE =
 const VISIT = "Thank you. That can wait for a normal visit, so I'll book you one. If anything changes, call back.";
 const REPEAT = "Sorry, I didn't catch that. Please say it again.";
 
+/** Everything the line can ever say. Each sentence has a recording in data/voice, made by voice/record.py. */
+export const SENTENCES: readonly string[] = [GREETING, NURSE, VISIT, REPEAT, ...Object.values(ASK)];
+/** The file name of a sentence's recording. A changed sentence gets a new name, so an old recording can't be played for it. */
+export const recording = (sentence: string) =>
+  `${sentence
+    .toLowerCase()
+    .replaceAll("'", "")
+    .replace(/[^a-z]+/g, "-")
+    .replace(/^-|-$/g, "")}.mp3`;
+
 const nurse = (about: Symptom[]): Turn => ({ step: "nurse", about, say: NURSE });
 
 const YES =

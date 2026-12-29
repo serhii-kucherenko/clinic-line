@@ -1,4 +1,4 @@
-import { Call, weigh, type Step, type Turn } from "../src/line.ts";
+import { Call, GREETING, recording, weigh, type Step, type Turn } from "../src/line.ts";
 import type { count } from "../src/count.ts";
 import { found } from "../src/symptoms.ts";
 import { Ears } from "./ears.ts";
@@ -115,7 +115,7 @@ function stop(): void {
   timers.forEach(clearTimeout);
   timers = [];
   audio.pause();
-  speechSynthesis?.cancel();
+  hush();
   document.body.classList.remove("playing");
   $("play-word").textContent = "Play the recording";
   for (const s of $("slips").children) s.classList.remove("wait");
@@ -154,7 +154,30 @@ async function play(): Promise<void> {
   });
 }
 
+// One player for every sentence, because some browsers only let a player speak that a click has started.
+const line = new Audio();
+let finish: () => void = () => undefined;
+function hush(): void {
+  line.pause();
+  window.speechSynthesis?.cancel();
+  finish();
+}
+/** Play the line's own recording of a sentence. If it can't play, the browser's voice reads it. */
 function say(text: string): Promise<void> {
+  hush();
+  return new Promise((done) => {
+    finish = done;
+    line.onended = line.onerror = () => done();
+    line.src = `voice/${recording(text)}`;
+    line.play().catch((error: unknown) => {
+      // Stopped, or another sentence took over: nothing left to read.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      readAloud(text).then(done);
+    });
+  });
+}
+
+function readAloud(text: string): Promise<void> {
   return new Promise((done) => {
     if (!("speechSynthesis" in window)) return done();
     const u = new SpeechSynthesisUtterance(text);
@@ -308,7 +331,7 @@ mic.addEventListener("click", async () => {
     await ears.ready();
     greet();
     over = false;
-    await say("Clinic line. Tell me what's wrong, in your own words.");
+    await say(GREETING);
     while (!over) {
       mic.textContent = "Listening";
       let shown = false;

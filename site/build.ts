@@ -86,3 +86,4 @@ await cp(
   join(dist, "fonts/pen.woff2"),
 );
 if (existsSync(join(root, "data/audio"))) await cp(join(root, "data/audio"), join(dist, "audio"), { recursive: true });
+if (existsSync(join(root, "data/voice"))) await cp(join(root, "data/voice"), join(dist, "voice"), { recursive: true });
