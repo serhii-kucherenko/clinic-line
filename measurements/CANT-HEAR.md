@@ -67,3 +67,35 @@ On A1 a line that trusts one listen of Qwen loses 42 of 59, or 20 of 59 with the
 | Whisper | 4 of 19 | 4 of 19 | 9 | 9 | 55% | 51% |
 
 Nobody was sent to a nurse for nothing on either computer. The 8-bit Qwen hears worse than the full one on a noisy line, so its results from the cloud may look a little worse than the full model would. "Different words" is the word error rate against the reference.
+
+**The last lines, added 2026-12-30. The limits are unchanged.** The 200 clips, 59 with an emergency, all made on the cloud machine with the 8-bit engines.
+
+| | Lost without a word | Nurse for nothing | Says it can't hear | Verdict |
+|---|---|---|---|---|
+| Qwen, A3 | 2 of 59 (3.4 in 100) | 0 | 5 | passed |
+| Whisper, A3 | 5 of 59 (8.5 in 100) | 0 | 9 | **failed**, mark 1 |
+| Whisper, A4 | 0 of 59 | 0 | 199 | passed |
+
+With one listen the same engines lose 5, 7 and 58 of 59. With one listen and the word list they lose 2, 5 and 57, and on A4 that also sends 8 recordings to a nurse for nothing. So on A3 the second listen adds nothing over the word list alone.
+
+Parakeet, one listen, loses 4 of 59 on the good line (from the Mac), 35 on A1, 7 on A3 and 59 on A4. On A4 it wrote nothing at all for 50 of 200 recordings, and other engines always wrote something.
+
+All together on lines and engines the limits were not set on: 3 passed, 3 failed.
+
+**The last lines, added 2026-12-30. The limits are unchanged.** The 200 clips, 59 with an emergency, all made on the cloud machine with the 8-bit engines.
+
+| | Lost without a word | Nurse for nothing | Says it can't hear | Verdict |
+|---|---|---|---|---|
+| Qwen, A3 | 2 of 59 (3.4 in 100) | 0 | 5 | passed |
+| Whisper, A3 | 5 of 59 (8.5 in 100) | 0 | 8 | **failed**, mark 1 |
+| Whisper, A4 | 0 of 59 | 0 | 199 | passed |
+
+With one listen the same engines lose 5, 7 and 58 of 59. With one listen and the word list they lose 2, 5 and 57, so on A3 the second listen loses no fewer than the word list alone. On A4 the word list also sends 8 recordings to a nurse for nothing, and the clinic line none.
+
+Parakeet, one listen, loses 4 of 59 on the good line (from the Mac), 35 on A1, 7 on A3 and 59 on A4. On A4 it wrote nothing at all for 50 of the 200 recordings. The other two engines always wrote something.
+
+On the lines and engines the limits were not set on: 3 passed, 3 failed.
+
+The numbers are counted on the published texts, where names, dates and addresses are replaced by marks. That can make two listens match that didn't: Whisper on A3 says it can't hear in 9 recordings before the names are replaced and in 8 after. The lost emergencies are the same.
+
+The scripts of the cloud run are in `measurements/cloud/`: `sound.py` makes the sound, `queue.sh` plays it to the engines. The models are the 8-bit ones from the `asr-models` release of [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models).

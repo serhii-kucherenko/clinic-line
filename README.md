@@ -34,17 +34,24 @@ This clinic phone line has one trick: **it asks twice.** A model that heard you 
 | Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  | passed          |
 | Whisper large v3 turbo | People talking behind you          | 200        | 59                | 30                  | **14**                | 53                 | **failed**      |
 | Whisper large v3 turbo | Breaking up                        | 200        | 59                | 7                   | **5**                 | 8                  | **failed**      |
+| Whisper large v3 turbo | Far from the phone, people talking | 200        | 59                | 58                  | **0**                 | 199                | passed          |
 | Parakeet TDT 0.6B v3   | A good line                        | 200        | 59                | 4                   | takes no word list    |                    |                 |
 | Parakeet TDT 0.6B v3   | People talking behind you          | 200        | 59                | 35                  | takes no word list    |                    |                 |
 | Parakeet TDT 0.6B v3   | Breaking up                        | 200        | 59                | 7                   | takes no word list    |                    |                 |
+| Parakeet TDT 0.6B v3   | Far from the phone, people talking | 200        | 59                | 59                  | takes no word list    |                    |                 |
 
 <!-- /numbers -->
 
-**It fails with people talking behind the caller, and that's the useful part.** I wrote the rule and its pass marks down before playing it a line it hadn't seen: at most 6 of 100 emergencies lost, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md). There it lost 9 of 59 with Qwen and 14 of 59 with Whisper, so 15 and 24 of 100. A phone AI that listens once loses 42 and 30, and asking twice sent nobody to a nurse for nothing, so it helps. It isn't enough.
+**It catches a line that's really broken. On a half bad line it isn't enough, and that's the useful part.** I wrote the rule and its pass marks down before playing it a line it hadn't seen: at most 6 of 100 emergencies lost, in [`CANT-HEAR.md`](measurements/CANT-HEAR.md).
 
-Why: when a line is only half bad, both listens can get the same word wrong. "When I feel the shortness of breath" became "when I see the whole thing" and "when I feel the whole". Close enough to match, and the emergency is gone. You can play that call on the page.
+- **People talking behind the caller:** failed with both engines. It lost 9 of 59 with Qwen and 14 with Whisper. A phone AI that listens once loses 42 and 30.
+- **The call breaks up:** passed with Qwen, 2 of 59 lost. Failed with Whisper, 5 of 59, where the mark allows 3.
+- **Far from the phone, with people talking:** passed with Whisper. A phone AI loses 58 of 59 emergencies there, and the clinic line loses none. It says "I can't hear you" in 199 of 200 recordings, which is the right answer on a line like that.
+- In none of these did asking twice send anybody to a nurse for nothing. The word list alone does: 104 of 429 recordings with Qwen on the worst line.
 
-So asking twice catches a line that's really broken. On a half bad line it helps, but it can't be the only safety net. I haven't touched the limits to make it pass. The two rows marked "limits set here" are where they come from, so those two prove nothing by themselves.
+Why it fails: when most of the words come through, both listens can get the same one wrong. "You're feeling more breathless even walking to the shop" became "you've been more **breakfast** even walking to the shops". Twice. The rest matched, so nothing looked odd, and the emergency was gone. There is one like it to play on the page.
+
+So asking twice can't be the only safety net. I haven't touched the limits to make it pass. The two rows marked "limits set here" are where they come from, so those two prove nothing by themselves.
 
 ## A test you can run on your own engine
 
@@ -70,7 +77,7 @@ SHIP means it is safer than the version before it. It doesn't mean it passes eve
 
 | New version                    | Verdict   | Calls sent to a nurse for nothing | Emergencies it lost that were caught before |
 | ------------------------------ | --------- | --------------------------------- | ------------------------------------------- |
-| Phone AI + emergency word list | **BLOCK** | 175                               | 0                                           |
+| Phone AI + emergency word list | **BLOCK** | 176                               | 0                                           |
 | Clinic line                    | **SHIP**  | 0                                 | 0                                           |
 
 <!-- /gate -->
@@ -102,9 +109,11 @@ On the page you can switch a real recording between a good and a bad line while 
 ## What this doesn't prove
 
 - This is a demo, not a medical device.
+- The worst line may be too bad for a person too. A person would say so.
 - The calls are [practice consultations](https://github.com/babylonhealth/primock57) played by doctors and volunteers, not real patients. I made the lines bad myself.
 - Some of the words are the doctor's. The numbers count what is mentioned, whoever says it, also in "no chest pain".
-- When both listens get a word wrong in the same way, the line doesn't notice. That's how it failed with people talking behind the caller.
+- When both listens get a word wrong in the same way, the line doesn't notice. That's how it fails.
+- The runs marked in [`CANT-HEAR.md`](measurements/CANT-HEAR.md) as made on a cloud machine used smaller 8-bit versions of the same models. On a noisy line the small Qwen hears worse than the full one: 77 against 65 wrong words in 100.
 - The numbers look at one recording at a time. They don't show whether a caller is heard better the second time.
 - Only free speech models are in the numbers. Some paid ones forbid publishing test results in their terms, so test yours yourself.
 
