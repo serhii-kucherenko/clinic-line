@@ -58,3 +58,12 @@ On A1 a line that trusts one listen of Qwen loses 42 of 59, or 20 of 59 with the
 - Engines: the same models in their 8-bit versions from sherpa-onnx, on a processor instead of a graphics chip, with the same word list, one listen without it and one with it, no sampling, at most 256 new tokens.
 - Check first: Qwen and Whisper hear the first 48 clips of A1 again, both times. The new results count if, on those, the clinic line loses at most 2 emergencies more or fewer than with the Mac's texts, for each engine. The numbers of this check are published either way.
 - Limits, marks, clips and counting stay as they are.
+
+**The check, added 2026-12-30.** The first 48 clips of A1, 19 with an emergency. Both engines are within the bar, so the new results count.
+
+| | Lost by the clinic line: Mac | Cloud | Lost with one listen: Mac | Cloud | Different words, no list: Mac | Cloud |
+|---|---|---|---|---|---|---|
+| Qwen | 2 of 19 | 3 of 19 | 10 | 12 | 65% | 77% |
+| Whisper | 4 of 19 | 4 of 19 | 9 | 9 | 55% | 51% |
+
+Nobody was sent to a nurse for nothing on either computer. The 8-bit Qwen hears worse than the full one on a noisy line, so its results from the cloud may look a little worse than the full model would. "Different words" is the word error rate against the reference.

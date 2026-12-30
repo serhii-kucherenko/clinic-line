@@ -29,9 +29,13 @@ This clinic phone line has one trick: **it asks twice.** A model that heard you 
 | ---------------------- | ---------------------------------- | ---------- | ----------------- | ------------------- | --------------------- | ------------------ | --------------- |
 | Qwen3-ASR 0.6B         | A good line                        | 1261       | 129               | 7                   | **4**                 | 12                 | limits set here |
 | Qwen3-ASR 0.6B         | People talking behind you          | 200        | 59                | 42                  | **9**                 | 119                | **failed**      |
+| Qwen3-ASR 0.6B         | Breaking up                        | 200        | 59                | 5                   | **2**                 | 5                  | passed          |
 | Qwen3-ASR 0.6B         | Far from the phone, people talking | 429        | 129               | 129                 | **1**                 | 427                | limits set here |
 | Whisper large v3 turbo | A good line                        | 1261       | 129               | 7                   | **4**                 | 9                  | passed          |
 | Whisper large v3 turbo | People talking behind you          | 200        | 59                | 30                  | **14**                | 53                 | **failed**      |
+| Parakeet TDT 0.6B v3   | A good line                        | 200        | 59                | 4                   | takes no word list    |                    |                 |
+| Parakeet TDT 0.6B v3   | People talking behind you          | 200        | 59                | 35                  | takes no word list    |                    |                 |
+| Parakeet TDT 0.6B v3   | Breaking up                        | 200        | 59                | 7                   | takes no word list    |                    |                 |
 
 <!-- /numbers -->
 

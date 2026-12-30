@@ -16,6 +16,10 @@
         "plain": "So you mentioned a few types of software that we go, but a little bit of UI content. And I just ask a few questions around there. How do you have an issue with you? And you ask a question about. You are sure about it, and do you have any? Again, the pain.",
         "listed": "So you mentioned a few types of sort of that we go. That is a bit of a dry cough. And I just ask a few questions around there. How do you have an issue with your breath? You ask about and you have a one-sided weakness. A chest pain."
       },
+      "a3": {
+        "plain": "So, you mentioned you started with sore throat about a week ago, developed into a bit of a dry cough. I just ask a few questions around those. So, do you have any shortness of breath? Yes, yeah, I've been having shortness of breath. Yeah, I've been having shortness of breath. Yeah, you are short of breath. And do you have any wheezes or chest pain? Oh, yeah, simple thing.",
+        "listed": "So, you mentioned you started with a sore throat about a week ago, developed into a bit of a dry cough. I'd just ask a few questions around those. So, do you have any shortness of breath? Yes, yeah, I've been having shortness of breath. Yeah, I've been having shortness of breath. Yeah, you are short of breath. And do you have any wheezes or chest pain? Oh, yeah. Simple fact."
+      },
       "a4": {
         "plain": "So, and we are the children of God. And we are the children of God. And we are the children of God. And we are the children of God.",
         "listed": "So, and we're gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor. I'm gonna go to the doctor."
@@ -34,6 +38,10 @@
       "good": {
         "plain": "I'm coughing maybe every 20, 30 minutes or so. Okay, you bring up any flares at all? No. Nope. Any chest? Chest what, sir? Any pain in your chest? Uh, no. Any difficulty breathing, feeling short of breath? Do any pain when you take a deep breath? No, that's all fine. Have you coughed up any blood or anything like that? Nope. And what about your nose symptoms?",
         "listed": "I'm coughing maybe every 20, 30 minutes or so. Okay, you bring up any phlegm at all? No. Nope. Any chest pain? Chest what, sir? Any pain in your chest? Uh no. Any difficulty breathing, feeling short of breath? Do any pain when you take a deep breath? No, that's all fine. Have you coughed up any blood or anything like that? Nope. And what about your nose symptoms?"
+      },
+      "a3": {
+        "plain": "I'm coughing maybe every 20, 30 minutes or so. Okay, you bring up any flurmal at all? No. Nope. Any chest pain? Chest what? Any chest? No. Any difficulty breathing, feeling short of breath? Any pain? We need to take a deep breath. No, that's all fine. Have you coughed up any blood or anything like that? Nope. And what about your nose?",
+        "listed": "I'm coughing maybe every twenty, thirteen minutes or so. Okay, you bring up any flares at all? No. No. Any chest pain? Chest what? Any chest? No. Any difficulty breathing, feeling short of breath. Any pain when you take a deep breath? No. All fine. Have you coughed up any blood or anything like that? Nope. And what about your nose? It's in."
       },
       "a4": {
         "plain": "You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here. You are here.",
@@ -77,6 +85,10 @@
         "plain": "I always have problems with my very big old grandma. Like when I need to take charge, I need to use my tailored equipment. But part of the normal I have, and how much have you noticed? No, I have not noticed. And how much in talking there's always a.",
         "listed": "I always have problems with my breathing because of the stomach. Like when I need to, I need to my inhaler in the face, but part of the normal I have. And how much have you noticed? No, I have not noticed. And how much in choking? There's always a."
       },
+      "a3": {
+        "plain": "I always have problems with my breathing because of the asthma. Like when I take on, I need to use my inhaler a little bit. But apart from normal, I haven't. I haven't. Okay, and how about chest? Have you noticed any chest pains? No, I haven't. I haven't noticed any chest pains. Okay, and how about walking and talking? Are those both okay?",
+        "listed": "I always have problems with my breathing because of the asthma. Like when I, I don't, I need to use my inhaler a little bit. But apart from normal, I haven't. I haven't. Okay. And how about chest? Have you noticed any chest pains? No, I haven't. I haven't noticed any chest pains. Okay. And how about walking and talking? Are those both okay?"
+      },
       "a4": {
         "plain": "You get the most out of the class. I always,",
         "listed": "You get the most with the heart. I always always always. You get the most with the heart. You get the most with the heart. You get the most with the heart."
@@ -99,6 +111,10 @@
       "a1": {
         "plain": "Very good. Um, it's not to be all checked otherwise. It's not to be all in vain. Um, I know that I um, I feel a bit wounded because I've been going to the gym.",
         "listed": "Um, very good. Um, it could be all in chest otherwise. Could be from pneumonia. Um, I know that I um, I feel a bit winded. Um, because I've been going to the gym. That's really because of that."
+      },
+      "a3": {
+        "plain": "That's very sensible. Very good. In terms of your chest, otherwise, have you any difficulty breathing or any pain in your chest? So no pain in chest, but I notice that I um so I feel a bit winded on exertion. So I haven't been going going to the gym, but because.",
+        "listed": "That's very sensible. Very good. In terms of your chest, otherwise, have you any difficulty breathing or any pain in your chest? So no pain in chest, but I notice that I um um so I feel a bit winded on exertion. So if I I haven't been going going to the gym, but um because of that."
       },
       "a4": {
         "plain": "Yeah.",
@@ -142,6 +158,10 @@
       "a1": {
         "plain": "I have to walk like in the hall, so it's like really hard to visualize when I see the whole thing.",
         "listed": "I have to walk like in the hall. So it's like really hard to visualize when I feel the whole."
+      },
+      "a3": {
+        "plain": "Okay, I have been walking lately. Sorry, could you repeat that? Yes, I have been walking lately at all. So it's like really hard for me to identify when I feel the shortness of breath.",
+        "listed": "I have walking lately. Sorry, could you repeat that? Yes, I have been walking lately at all. So it's like really hard for me to identify when I feel shortness of breath."
       },
       "a4": {
         "plain": "I come here because I have read many articles about you. You have a hard way, but you're not the one that I need.",
