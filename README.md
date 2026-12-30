@@ -48,7 +48,7 @@ You need Node 22.18 or newer. No key, no account.
 **1. Get the bad calls.** The same 209 recordings on a good line, breaking up, with people talking, and from across the room.
 
 ```bash
-git clone https://github.com/serhii-kucherenko/clinic-line && cd clinic-line && npm install
+git clone --depth 1 https://github.com/serhii-kucherenko/clinic-line && cd clinic-line && npm install
 npm run calls
 ```
 

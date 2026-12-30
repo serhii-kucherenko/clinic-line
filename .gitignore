@@ -6,4 +6,3 @@ suite/bar.json
 .DS_Store
 __pycache__/
 /calls/
-calls.tar.gz
