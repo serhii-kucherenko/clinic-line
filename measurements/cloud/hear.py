@@ -1,4 +1,4 @@
-"""python hear.py <qwen|whisper|parakeet> <plain|listed> <line> [first N] : one JSON line per clip, goes on where it stopped."""
+"""python hear.py <qwen|whisper|parakeet> <plain|listed> <line> [first N] (IDS=held.json and OUT=held for the 229 new recordings): one JSON line per clip, goes on where it stopped."""
 import sys,json,pathlib,time,base64,os; sys.path.insert(0,str(pathlib.Path(__file__).parents[1]))
 import numpy as np, soundfile as sf
 from phrases import KEYWORDS
@@ -45,8 +45,8 @@ def whisper(listed):
         return bpe.decode(out).strip()
     return run
 if __name__=="__main__":
-    e,how,line=sys.argv[1:4]; ids=json.load(open(B/"m/sample.json"))[:int(sys.argv[4]) if len(sys.argv)>4 else 200]
-    out=B/f"out/{line}-{e}-{how}.jsonl"; out.parent.mkdir(exist_ok=True); part=int(os.environ.get("PART","0")); of=int(os.environ.get("OF","1"))
+    e,how,line=sys.argv[1:4]; ids=json.load(open(B/"m"/os.environ.get("IDS","sample.json")))[:int(sys.argv[4]) if len(sys.argv)>4 else 999]
+    out=B/os.environ.get("OUT","out")/f"{line}-{e}-{how}.jsonl"; out.parent.mkdir(exist_ok=True); part=int(os.environ.get("PART","0")); of=int(os.environ.get("OF","1"))
     if of>1: out=out.with_suffix(f".{part}")
     have={json.loads(l)["id"] for l in open(out)} if out.exists() else set(); todo=[i for n,i in enumerate(ids) if n%of==part and i not in have]
     left=len(todo); todo=todo[:int(os.environ.get('FEW','999'))]

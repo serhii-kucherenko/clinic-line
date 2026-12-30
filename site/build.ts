@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
 
-import { results } from "../data/sets.ts";
+import { twoResults } from "../data/sets.ts";
 
 const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
@@ -36,7 +36,7 @@ const calls = ((await json("calls")) as { id: string; lines: Record<string, obje
   ),
 }));
 const gate = existsSync(join(root, "data/gate.json")) ? await json("gate") : [];
-const data = JSON.stringify({ calls, gate, results: results() });
+const data = JSON.stringify({ calls, gate, results: twoResults() });
 // "<" is written as an escape so no text in the data can close the script tag.
 await writeFile(
   join(dist, "index.html"),

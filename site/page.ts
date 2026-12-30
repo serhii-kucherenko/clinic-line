@@ -1,5 +1,7 @@
 import { Call, GREETING, recording, type Step, type Turn } from "../src/line.ts";
-import type { Result } from "../data/sets.ts";
+import type { TwoResult } from "../data/sets.ts";
+import type { Row } from "../src/count.ts";
+import type { Listens } from "../src/clear.ts";
 import { found } from "../src/symptoms.ts";
 import { LINES, type Line } from "./damage.ts";
 import { Ears } from "./ears.ts";
@@ -12,9 +14,8 @@ if ("serviceWorker" in navigator && !crossOriginIsolated && !sessionStorage.getI
   navigator.serviceWorker.register("cores.js").catch(() => undefined);
 }
 
-interface Heard {
-  plain: string;
-  listed: string;
+interface Heard extends Listens {
+  second: Listens;
   audio: string;
 }
 interface Example {
@@ -29,12 +30,12 @@ interface Example {
   /** The line it opens on, when that isn't the worst one. */
   opens?: Line;
   /** The words to show the texts from, when they have no emergency to start at. */
-  from?: string;
+  from?: string[];
   lines: Partial<Record<Line, Heard>>;
 }
 interface Data {
   calls: Example[];
-  results: Result[];
+  results: TwoResult[];
   gate: { version: string; verdict: string; lost: number; alarms: number }[];
 }
 
@@ -67,8 +68,8 @@ function written(text: string): Node[] {
 }
 
 const BOXES: [Step, string][] = [
-  ["nurse", "Nurse, now"],
-  ["repeat", "Say it again"],
+  ["nurse", "Call a nurse"],
+  ["repeat", "Ask again"],
   ["visit", "Book a visit"],
 ];
 
@@ -91,7 +92,7 @@ function short(text: string, most: number): string {
 /** From the sentence with the emergency on, when the text is long. */
 function shown(text: string, most: number): string {
   const hit = found(text);
-  const at = example.from && !hit ? text.indexOf(example.from) : -1;
+  const at = hit ? -1 : Math.max(-1, ...(example.from ?? []).map((words) => text.indexOf(words)));
   if (at > 0) return `... ${short(text.slice(at), most)}`;
   if (!hit || text.split(/\s+/).length <= most) return short(text, most);
   return short(text.slice(Math.max(0, text.slice(0, hit.from).search(/[^.?!]*$/))), most);
@@ -119,20 +120,20 @@ function slips(): HTMLElement[] {
   const two = el(
     "div",
     "twice",
-    el("p", "", "1. ", ...written(shown(heard.plain, 8))),
-    el("p", "", "2. ", ...written(shown(heard.listed, 8))),
+    el("p", "", el("b", "", "First AI"), ...written(shown(wrote, 8))),
+    el("p", "", el("b", "", "Second AI"), ...written(shown(heard.second[example.shows], 8))),
   );
   const stamp: Stamp =
-    ours.step === "repeat" ? ["TELLS YOU", "before it's too late", true] : verdict(ours.step, example.emergency);
-  const last = slip("The clinic line", "Same AI, asked twice", [two], ours.step, stamp);
+    ours.step === "repeat" ? ["TELLS YOU", "it can't hear", true] : verdict(ours.step, example.emergency);
+  const last = slip("The clinic line", "Two AIs, compared", [two], ours.step, stamp);
   last.classList.add("ours");
-  const first = slip("On the call", "What was really said", written(example.said));
+  const first = slip("The caller", "What was really said", written(example.said));
   first.classList.add("real");
   return [
     first,
     slip(
-      "Phone AI",
-      example.shows === "listed" ? "With an emergency word list" : "What it wrote down",
+      "One phone AI",
+      example.shows === "listed" ? "What it wrote, with a list of emergency words" : "What it wrote down",
       written(shown(wrote, 15)),
       step,
       verdict(step, example.emergency),
@@ -260,86 +261,96 @@ $("clips").append(
 show(example);
 
 // The numbers.
-const ENGINES: Record<string, string> = {
-  qwen: "Qwen3-ASR 0.6B",
-  whisper: "Whisper large v3 turbo",
-  parakeet: "Parakeet TDT 0.6B v3",
-};
-const TEST = { "limits set here": "Limits set here", passed: "Passed", failed: "Failed" };
-const bad = data.results.filter((r) => r.line !== "good" && r.rows.length === 3);
-const total = (pick: (r: Result) => number) => bad.reduce((n, r) => n + pick(r), 0);
+const lost = (pick: (r: TwoResult) => Row) =>
+  data.results.filter((r) => r.line !== "good").reduce((n, r) => n + pick(r).lost, 0);
+const all = data.results.filter((r) => r.line !== "good").reduce((n, r) => n + r.emergencies, 0);
+const best = Math.min(
+  lost((r) => r.alone[0]),
+  lost((r) => r.alone[1]),
+);
 $("proof-title").textContent =
-  `${total((r) => r.rows[0]!.lost)} emergencies lost without a word. Asked twice, ${total((r) => r.rows[2]!.lost)}.`;
+  `On bad lines, the better AI alone lost ${best} of ${all} emergencies. The clinic line lost ${lost((r) => r.both)}.`;
+const ofGood = data.results[0]!;
 $("proof-lead").textContent =
-  `That's on the bad lines. Each bar below is every call with an emergency in it: where did it end up? I wrote the pass mark down first: at most 6 in 100 lost.`;
+  `I kept ${ofGood.clips} recordings apart for this test and played each one on four phone lines. In ${ofGood.emergencies} of them somebody mentions an emergency. Each bar shows where those ${ofGood.emergencies} ended up.`;
 $("results").append(
   el(
     "p",
     "key",
-    el("span", "", el("i", "nurse"), "Reached a nurse"),
-    el("span", "", el("i", "told"), "The line said it can't hear"),
-    el("span", "", el("i", "lost"), "Booked as a normal visit"),
+    el("span", "", el("i", "nurse"), "Sent to a nurse"),
+    el("span", "", el("i", "told"), 'Told "I can\'t hear you"'),
+    el("span", "", el("i", "lost"), "Lost: booked as a normal visit"),
   ),
 );
-for (const [engine, results] of Map.groupBy(data.results, (r) => r.engine)) {
-  const bar = (label: string, all: number, parts: [string, number][]) =>
-    el(
-      "div",
-      "measure",
-      el("span", "", label),
-      el(
-        "div",
-        "bar",
-        ...parts
-          .filter(([, n]) => n)
-          .map(([kind, n]) => {
-            const part = el("i", kind, String(n));
-            part.style.flexGrow = String(n);
-            return part;
-          }),
-      ),
-    );
+const ABOUT: Record<Line, string> = {
+  good: "A clear phone call.",
+  a3: "About a tenth of the sound is missing.",
+  a1: "Other people are talking loudly in the same room.",
+  a4: "Far from the phone, with people talking. Hard for a person too.",
+};
+for (const r of [...data.results].sort((a, b) => a.alone[0].lost - b.alone[0].lost)) {
+  const bar = (label: string, row: Row, ours = false) => {
+    const parts: [string, number][] = [
+      ["nurse", row.nurse],
+      ["told", ours ? row.again : 0],
+      ["lost", row.lost],
+    ];
+    const line = el("div", "bar");
+    for (const [kind, n] of parts) {
+      if (!n) continue;
+      const part = el("i", kind, String(n));
+      part.style.flexGrow = String(n);
+      line.append(part);
+    }
+    return el("div", `measure${ours ? " ours" : ""}`, el("span", "", label), line, el("b", "", `${row.lost} lost`));
+  };
+  const asks = Math.round((100 * (r.both.again + r.both.againNone)) / r.clips);
   $("results").append(
     el(
       "div",
-      "set",
-      el("h3", "", ENGINES[engine] ?? engine),
-      ...results.map((r) => {
-        const [plain, , ours] = r.rows;
-        const bars = [
-          bar("Phone AI", r.emergencies, [
-            ["nurse", plain!.nurse],
-            ["lost", plain!.lost],
-          ]),
-        ];
-        if (ours)
-          bars.push(
-            bar("Asked twice", r.emergencies, [
-              ["nurse", ours.nurse],
-              ["told", ours.again],
-              ["lost", ours.lost],
-            ]),
-          );
-        return el(
-          "div",
-          "row",
-          el(
-            "div",
-            "",
-            el("b", "", LINES[r.line]),
-            el("span", "", `${r.clips.toLocaleString("en")} recordings`),
-            ...(r.test ? [el("em", r.test === "failed" ? "failed" : "", TEST[r.test])] : []),
-          ),
-          el("div", "", ...bars),
-        );
-      }),
+      "row",
+      el("div", "", el("h3", "", LINES[r.line]), el("p", "", ABOUT[r.line])),
+      el(
+        "div",
+        "",
+        bar("Qwen alone", r.alone[0]),
+        bar("Whisper alone", r.alone[1]),
+        bar("Clinic line", r.both, true),
+        el("p", "asks", `The clinic line says "I can't hear you" in ${asks} of 100 calls here, urgent or not.`),
+      ),
     ),
   );
 }
-const NAMES: Record<string, string> = { plain: "Phone AI", listed: "Phone AI + word list", line: "Asked twice" };
+const failed = data.results.filter((r) => !r.passed).length;
+const card = (title: string, text: string, link?: [string, string]) => {
+  const p = el("p", "", text);
+  if (link) {
+    const a = el("a", "", link[0]) as HTMLAnchorElement;
+    a.href = `https://github.com/serhii-kucherenko/clinic-line/blob/main/${link[1]}`;
+    p.append(" ", a);
+  }
+  return el("div", "", el("h3", "", title), p);
+};
+$("reads").append(
+  card(
+    failed ? `It passed ${data.results.length - failed} of ${data.results.length} tests` : "It passed all four tests",
+    `I wrote the pass mark down before I played these recordings: at most 6 in 100 emergencies lost. The breaking-up line only just made it: 4 of 70.`,
+    ["The rule and the marks", "measurements/TWO-AIS.md"],
+  ),
+  card(
+    "The price: it asks more often",
+    "With loud people in the room it asks most callers to say it again, and then a person takes the call. That's slower. A lost emergency is worse.",
+  ),
+  card(
+    "The first version failed",
+    "It asked one AI twice, and failed 3 of 6 tests, because one AI repeats its own mistakes. That's why there are two now.",
+    ["All the numbers", "docs/all-results.md"],
+  ),
+);
+const NAMES: Record<string, string> = { listed: "One AI with a list of emergency words", line: "The clinic line" };
 for (const g of data.gate) {
   const why = [
-    g.lost ? `${g.lost} emergencies lost that the plain AI caught` : "",
+    g.lost ? `${g.lost} emergencies lost that were caught before` : "",
     g.alarms ? `${g.alarms} calls sent to a nurse for nothing` : "",
   ].filter(Boolean);
   $("verdicts").append(
@@ -351,7 +362,7 @@ for (const g of data.gate) {
         "",
         el("b", "", NAMES[g.version] ?? g.version),
         document.createElement("br"),
-        why.join(", ") || "No false alarms, and it lost nothing that was caught before",
+        why.join(", ") || "No false alarms, nothing lost that was caught before",
       ),
       el("strong", "", g.verdict),
     ),

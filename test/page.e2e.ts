@@ -139,7 +139,7 @@ test("a spoken call on a bad line: two listens that differ, then a person", asyn
   });
   const talk = await page.locator("#talk").innerText();
   assert.match(talk, /First time: We are the children of God/);
-  assert.match(talk, /The two listens differ/);
+  assert.match(talk, /The listens differ/);
   assert.match(talk, /I can't hear you well/);
   assert.match(talk, /A person takes the call/);
   assert.equal(await page.locator("#talk .again").count(), 2);

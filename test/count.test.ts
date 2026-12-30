@@ -3,10 +3,11 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fresh } from "../docs/numbers.ts";
-import { readSet, results, SETS } from "../data/sets.ts";
+import { FILES, fresh } from "../docs/numbers.ts";
+import { LINES, NEW, readBoth, readSet, results, SETS, twoResults } from "../data/sets.ts";
 import { came, COMMON, deaf, passes } from "../src/count.ts";
 import type { Line } from "../site/damage.ts";
+import type { Listens } from "../src/clear.ts";
 import { judge } from "../src/line.ts";
 import { mentions } from "../src/symptoms.ts";
 
@@ -42,11 +43,41 @@ test("text without the words that were said", () => {
 });
 
 test("every recording ends up in exactly one place", () => {
-  for (const r of results())
-    for (const row of r.rows) {
+  for (const { rows, ...r } of [
+    ...results(),
+    ...twoResults().map((r) => ({ ...r, rows: [...r.alone, ...r.twice, r.both] })),
+  ])
+    for (const row of rows) {
       assert.equal(row.nurse + row.again + row.lost, r.emergencies);
       assert.equal(row.alarm + row.againNone + row.visit, r.clips - r.emergencies);
     }
+});
+
+test("the new recordings were in no earlier set on the lines they are tested on", () => {
+  const kept = new Set(NEW);
+  assert.equal(kept.size, 229);
+  for (const line of ["a1", "a3"] as const)
+    for (const engine of ["qwen", "whisper"] as const) assert.ok(readSet(line, engine).every((r) => !kept.has(r.id)));
+  for (const r of twoResults()) assert.deepEqual([r.clips, r.emergencies], [229, 70], r.line);
+});
+
+test("what the page and the readme say in words about the test is still so", () => {
+  const all = twoResults();
+  assert.ok(all.every((r) => r.passed));
+  assert.equal(all.find((r) => r.line === "a3")!.both.lost, 4);
+  const forNothing = LINES.flatMap((line) =>
+    readBoth(line).filter((r) => NEW.includes(r.id) && !mentions(r.said).size && judge(r, mentions).sure.length),
+  );
+  assert.deepEqual([...new Set(forNothing.map((r) => r.id))], ["day3_consultation01_005"]);
+});
+
+test("with two AIs, a nurse needs two listens, and one of them without the word list", () => {
+  for (const line of LINES)
+    for (const r of readBoth(line))
+      for (const s of judge(r, mentions).sure) {
+        const has = [r.plain, r.second!.plain, r.listed, r.second!.listed].map((text) => mentions(text).has(s));
+        assert.ok(has.filter(Boolean).length >= 2 && (has[0] || has[1]));
+      }
 });
 
 test("the line never sends a nurse where neither single listen would", () => {
@@ -58,9 +89,9 @@ test("the line never sends a nurse where neither single listen would", () => {
 test("the calls on the page are in the measurements, word for word", () => {
   const calls = JSON.parse(readFileSync(join(root, "data/calls.json"), "utf8"));
   for (const call of calls)
-    for (const [line, heard] of Object.entries(call.lines) as [Line, { plain: string; listed: string }][]) {
-      const r = readSet(line, "qwen").find((x) => x.id === call.id)!;
-      assert.deepEqual([heard.plain, heard.listed], [r.plain, r.listed], `${call.id} ${line}`);
+    for (const [line, heard] of Object.entries(call.lines) as [Line, Listens][]) {
+      const { plain, listed, second } = readBoth(line).find((x) => x.id === call.id)!;
+      assert.deepEqual(heard, { plain, listed, second }, `${call.id} ${line}`);
       assert.ok(existsSync(join(root, `data/calls/${call.id}-${line}.mp3`)));
     }
 });
@@ -80,6 +111,8 @@ test("a line passes only when it reaches every mark", () => {
 
 test("the readme has the newest numbers", () => {
   const cells = (text: string) => text.replace(/ +/g, " ").replace(/-{3,}/g, "---");
-  const readme = readFileSync(join(root, "README.md"), "utf8");
-  assert.equal(cells(readme), cells(fresh(readme)));
+  for (const path of FILES) {
+    const text = readFileSync(path, "utf8");
+    assert.equal(cells(text), cells(fresh(text)), path);
+  }
 });
