@@ -2,7 +2,7 @@
  * The clinic line as an agent Plumbline can test. LINE says which version:
  *   plain   a phone AI that trusts one listen
  *   listed  the same with an emergency word list
- *   line    the clinic line: asks twice and says when it can't hear
+ *   line    the clinic line: compares two AIs and says when it can't hear
  */
 import type { Agent, Handled, Step } from "../.plumbline/src/lab/agent.ts";
 import { judge, type Heard } from "../src/line.ts";

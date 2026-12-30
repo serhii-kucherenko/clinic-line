@@ -12,6 +12,7 @@ try {
   await page.goto("http://localhost:4198/");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(root, "docs/first-screen.png") });
+  await page.locator("#how .flow").screenshot({ path: join(root, "docs/how.png") });
   await page.locator("#proof").screenshot({ path: join(root, "docs/numbers.png") });
   // The picture that shows when someone shares the link.
   await page.setViewportSize({ width: 1200, height: 630 });

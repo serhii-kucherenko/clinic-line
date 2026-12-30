@@ -1,9 +1,9 @@
 /** Makes a sentence sound like a bad phone line, the same ways as measurements/bad_calls.py. */
 export const LINES = {
   good: "A good line",
-  a1: "People talking behind you",
   a3: "Breaking up",
-  a4: "Far from the phone, people talking",
+  a1: "People talking nearby",
+  a4: "Across a noisy room",
 } as const;
 export type Line = keyof typeof LINES;
 

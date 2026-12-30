@@ -1,4 +1,4 @@
-"""Every clip as the Mac cut it (both voices added up), then the 200 sample clips on each line."""
+"""Every clip as the Mac cut it (both voices added up), then the 200 sample clips on each line. With the word new: the 229 clips kept apart for two AIs."""
 import sys,json,pathlib,os; sys.path.insert(0,str(pathlib.Path(__file__).parents[1]))
 from multiprocessing import Pool
 import numpy as np, soundfile as sf
@@ -15,6 +15,10 @@ def make(j):
     i,l=j; c=by[i]; y=audio.phone(sf.read(B/c["audio"],dtype="float32")[0]) if l=="good" else bc.damage(c,l)
     (B/"snd"/l).mkdir(parents=True,exist_ok=True); sf.write(B/f"snd/{l}/{i}.wav",y,16000,subtype="PCM_16"); return i,l,float(np.sqrt((y**2).mean())),len(y)
 if __name__=="__main__":
+    if sys.argv[1:]==["new"]:
+        ids=json.load(open(B/"m/sample429.json"))[200:]; json.dump(ids,open(B/"m/held.json","w"))
+        with Pool(4) as p: print(len(p.map(make,[(i,l) for l in("a1","a3","a4","good") for i in ids],chunksize=4)))
+        raise SystemExit
     (B/"clips").mkdir(exist_ok=True); ids=json.load(open(B/"m/sample.json"))
     with Pool(4) as p:
         p.map(cut,sorted({c["session"] for c in idx}))
