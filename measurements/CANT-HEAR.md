@@ -51,3 +51,10 @@ What this can't show: words that both listens get wrong in the same way.
 | Whisper, A1, the 200 clips | 14 of 59 (24 in 100) | 0 | 53 | **failed**, mark 1 |
 
 On A1 a line that trusts one listen of Qwen loses 42 of 59, or 20 of 59 with the word list, which also sends 24 recordings to a nurse for nothing. For Whisper it is 30, and 22 with the list and 1 for nothing. In all lost recordings the two texts share at least 80% of their words: both listens got the emergency wrong, and the rest matched. This is what the last line above warns about.
+
+**The rest runs on another computer, added 2026-12-30 before any text of A3, or of A4 with Whisper, was read.** The Mac ran out of memory, so A3 (all engines), A4 with Whisper, and Parakeet run on a cloud machine.
+
+- Sound: the same clips, cut points, noise and dropouts, from the same seed. The recordings come from the dataset's own two-channel files, added up. The check clips are as long as the Mac's to the sample and within 0.3% as loud, but not the same to the last bit.
+- Engines: the same models in their 8-bit versions from sherpa-onnx, on a processor instead of a graphics chip, with the same word list, one listen without it and one with it, no sampling, at most 256 new tokens.
+- Check first: Qwen and Whisper hear the first 48 clips of A1 again, both times. The new results count if, on those, the clinic line does the same thing as with the Mac's texts for at most 5 emergencies more or fewer lost per engine. The numbers of this check are published either way.
+- Limits, marks, clips and counting stay as they are.
