@@ -56,5 +56,5 @@ On A1 a line that trusts one listen of Qwen loses 42 of 59, or 20 of 59 with the
 
 - Sound: the same clips, cut points, noise and dropouts, from the same seed. The recordings come from the dataset's own two-channel files, added up. The check clips are as long as the Mac's to the sample and within 0.3% as loud, but not the same to the last bit.
 - Engines: the same models in their 8-bit versions from sherpa-onnx, on a processor instead of a graphics chip, with the same word list, one listen without it and one with it, no sampling, at most 256 new tokens.
-- Check first: Qwen and Whisper hear the first 48 clips of A1 again, both times. The new results count if, on those, the clinic line does the same thing as with the Mac's texts for at most 5 emergencies more or fewer lost per engine. The numbers of this check are published either way.
+- Check first: Qwen and Whisper hear the first 48 clips of A1 again, both times. The new results count if, on those, the clinic line loses at most 2 emergencies more or fewer than with the Mac's texts, for each engine. The numbers of this check are published either way.
 - Limits, marks, clips and counting stay as they are.
