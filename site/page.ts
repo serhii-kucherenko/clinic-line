@@ -322,7 +322,6 @@ for (const r of [...data.results].sort((a, b) => a.alone[0].lost - b.alone[0].lo
   );
 }
 const failed = data.results.filter((r) => !r.passed).length;
-const nothing = data.results.reduce((n, r) => n + r.both.alarm, 0);
 const card = (title: string, text: string, link?: [string, string]) => {
   const p = el("p", "", text);
   if (link) {
@@ -335,12 +334,12 @@ const card = (title: string, text: string, link?: [string, string]) => {
 $("reads").append(
   card(
     failed ? `It passed ${data.results.length - failed} of ${data.results.length} tests` : "It passed all four tests",
-    `I wrote the pass mark down before I played these recordings: at most 6 in 100 emergencies lost. It also sent ${nothing || "nobody"}${nothing ? (nothing === 1 ? " caller" : " callers") : ""} to a nurse for nothing.`,
+    `I wrote the pass mark down before I played these recordings: at most 6 in 100 emergencies lost. The breaking-up line only just made it: 4 of 70.`,
     ["The rule and the marks", "measurements/TWO-AIS.md"],
   ),
   card(
     "The price: it asks more often",
-    "With loud people in the room it mostly asks you to say it again, and then a person takes the call. That's slower. A lost emergency is worse.",
+    "With loud people in the room it asks most callers to say it again, and then a person takes the call. That's slower. A lost emergency is worse.",
   ),
   card(
     "The first version failed",

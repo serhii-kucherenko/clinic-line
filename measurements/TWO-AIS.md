@@ -46,3 +46,19 @@ The marks are the same as before. The rule holds on a line when:
 Every result is published, passed or failed. One AI asked twice is counted on the same new recordings, to see whether the second AI is what helps.
 
 What this can't show: other voices. The new recordings come from the same 57 practice consultations. And a line that says "I can't hear you" to nearly everybody loses nothing either, so the page has to show how often it says so.
+
+## Notes
+
+**2026-12-30, after the test: the rule held on all four lines.** Nothing above was changed.
+
+| 229 new recordings, 70 emergencies | Lost without a word (mark: 4) | Nurse for nothing (mark: 1) | Says it can't hear | |
+|---|---|---|---|---|
+| Good line | 2 | 1 | 3 (mark: 6) | passed |
+| Breaking up (A3) | 4 | 1 | 18 | passed, with nothing to spare |
+| People talking (A1) | 2 | 0 | 177 | passed |
+| Worst line (A4) | 0 | 0 | 229 | passed |
+
+- One AI asked twice, on the same recordings, fails again where it failed before. Breaking up: 8 lost with Qwen, 7 with Whisper. People talking: 6 and 16. So the second AI is what helps.
+- The two nurses for nothing are one recording on two lines, `day3_consultation01_005`. The caller says "there is like a swelling on my, on my upper lip and it's kind of getting bigger". All four texts have it. The word search doesn't find it in the written reference, because of the repeated "on my". A nurse is right there, but the search was fixed before the test, so it stays counted as a mistake. Only the release test counts it as said (`ALSO_SAID` in `data/sets.ts`), and that was added after seeing it.
+- The run was stopped once by a two hour limit and went on where it was. Listens that were cut off were done again from the start.
+- Names, dates and addresses in the texts were replaced after the engines had written them.

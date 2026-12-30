@@ -2,8 +2,8 @@
   {
     "version": "listed",
     "verdict": "BLOCK",
-    "alarms": 176,
-    "lost": 0
+    "alarms": 190,
+    "lost": 4
   },
   {
     "version": "line",

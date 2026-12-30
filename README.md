@@ -18,16 +18,26 @@ An AI that can't hear makes something up, and two different AIs rarely make up t
 
 ## Results
 
-@@RESULTS@@
+**On bad lines, the better AI alone lost 113 of 210 emergencies. The clinic line lost 6.** I kept 229 recordings apart for this test, 70 of them with an emergency, and played each one on four phone lines.
 
 <p align="center"><img src="docs/numbers.png" width="100%" alt="For each phone line, where the calls with an emergency ended up. The same figures are in the table below."></p>
 
 <!-- numbers -->
+
+| Phone line            | Emergencies | Qwen alone lost | Whisper alone lost | **Clinic line lost** | Says "I can't hear you" | Test   |
+| --------------------- | ----------- | --------------- | ------------------ | -------------------- | ----------------------- | ------ |
+| A good line           | 70          | 5               | 2                  | **2**                | 1 of 100 calls          | passed |
+| Breaking up           | 70          | 11              | 9                  | **4**                | 8 of 100 calls          | passed |
+| People talking nearby | 70          | 49              | 34                 | **2**                | 77 of 100 calls         | passed |
+| Across a noisy room   | 70          | 70              | 70                 | **0**                | 100 of 100 calls        | passed |
+
 <!-- /numbers -->
 
 "Lost" means somebody mentioned an emergency and it was booked as a normal visit without a word.
 
-@@MARKS@@
+- **It passed all four tests.** I wrote the pass mark down before I played these recordings: at most 6 of 100 emergencies lost. The breaking-up line only just made it, with 4 of 70. [The rule and the marks](measurements/TWO-AIS.md)
+- **The price is that it asks more often.** With loud people in the room it asks most callers to say it again, and then a person takes the call. That's slower. A lost emergency is worse.
+- **By the count, it sent one caller to a nurse for nothing.** Their lip was swelling, and my word search had missed that in the transcript.
 
 The first version asked one AI twice, and failed 3 of its 6 tests: an AI often repeats its own mistake. Those numbers are in [all the results](docs/all-results.md).
 
@@ -83,6 +93,12 @@ Play the calls on each line, then call the clinic yourself. The speech model run
 [Plumbline](https://github.com/serhii-kucherenko/plumbline), my test bench for AI agents, plays all the calls to each new version. One nurse called for nothing, or one emergency lost that the version before caught, and it blocks the change. It runs on every pull request, and with `npm run gate`.
 
 <!-- gate -->
+
+| New version                           | Verdict   | Calls sent to a nurse for nothing | Emergencies it lost that were caught before |
+| ------------------------------------- | --------- | --------------------------------- | ------------------------------------------- |
+| One AI with a list of emergency words | **BLOCK** | 190                               | 4                                           |
+| The clinic line                       | **SHIP**  | 0                                 | 0                                           |
+
 <!-- /gate -->
 
 ## What this doesn't prove

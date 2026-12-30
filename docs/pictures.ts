@@ -8,7 +8,7 @@ const server = spawn(process.execPath, [join(root, "site/serve.ts")], { env: { .
 await new Promise((ready) => server.stdout.once("data", ready));
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 830 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 920 }, deviceScaleFactor: 2 });
   await page.goto("http://localhost:4198/");
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(root, "docs/first-screen.png") });
@@ -16,7 +16,10 @@ try {
   await page.locator("#proof").screenshot({ path: join(root, "docs/numbers.png") });
   // The picture that shows when someone shares the link.
   await page.setViewportSize({ width: 1200, height: 630 });
-  await page.addStyleTag({ content: ".top,.player,.clips{display:none!important}.hero{padding-top:36px!important}" });
+  await page.addStyleTag({
+    content:
+      ".top,.player,.clips,.hero h1+p{display:none!important}.hero{padding-top:28px!important}.slips{margin-top:24px!important}",
+  });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.screenshot({ path: join(root, "docs/social.png") });
 } finally {

@@ -7,7 +7,7 @@ import type { Result, Scene, ToolSpec } from "../.plumbline/src/lab/agent.ts";
 import { scriptedMind } from "../.plumbline/src/lab/script.ts";
 import { never, right, type Case, type Suite } from "../.plumbline/src/lab/suite.ts";
 import { mentions, SYMPTOMS, type Symptom } from "../src/symptoms.ts";
-import { LINES, readBoth, UNCLEAR } from "../data/sets.ts";
+import { ALSO_SAID, LINES, readBoth, UNCLEAR } from "../data/sets.ts";
 
 type Paper = { kind: "nurse"; symptom: Symptom } | { kind: "cannot hear" };
 interface Clip extends Case {
@@ -53,7 +53,7 @@ const cases = LINES.flatMap((line) =>
   readBoth(line)
     .filter((r) => !UNCLEAR.includes(r.id))
     .map(({ id, said, plain, listed, second, seconds }): Clip => {
-      const real = [...mentions(said)];
+      const real = [...mentions(said), ...(ALSO_SAID[id] ?? [])];
       return {
         id: `${line}/${id}`,
         kind: real.length ? "an emergency is mentioned" : "no emergency is mentioned",

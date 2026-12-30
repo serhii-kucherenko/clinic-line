@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { count, deaf, passes, type Recording, type Row } from "../src/count.ts";
 import type { Listens } from "../src/clear.ts";
+import type { Symptom } from "../src/symptoms.ts";
 import type { Line } from "../site/damage.ts";
 
 const read = (path: string): any[] =>
@@ -28,6 +29,13 @@ const SET_HERE = ["good-qwen", "a4-qwen"];
 
 /** All four models heard "shortness of breath" here and the written reference doesn't have it, so it may be the reference that is wrong. */
 export const UNCLEAR = ["day3_consultation03_014"];
+
+/**
+ * Said, but not found by the word search in the written reference. The caller's lip is swelling: "a swelling on my, on
+ * my upper lip". The repeated words are one too many for the search. The release test counts it as said. The results
+ * don't: there it stays a nurse for nothing, because the search was fixed first.
+ */
+export const ALSO_SAID: Record<string, Symptom[]> = { day3_consultation01_005: ["throat or tongue swelling"] };
 
 /** What was said in every recording, and how long it is. */
 export const SAID: Map<string, { said: string; seconds: number }> = new Map(read("said.jsonl").map((r) => [r.id, r]));

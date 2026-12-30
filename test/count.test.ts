@@ -61,6 +61,16 @@ test("the new recordings were in no earlier set on the lines they are tested on"
   for (const r of twoResults()) assert.deepEqual([r.clips, r.emergencies], [229, 70], r.line);
 });
 
+test("what the page and the readme say in words about the test is still so", () => {
+  const all = twoResults();
+  assert.ok(all.every((r) => r.passed));
+  assert.equal(all.find((r) => r.line === "a3")!.both.lost, 4);
+  const forNothing = LINES.flatMap((line) =>
+    readBoth(line).filter((r) => NEW.includes(r.id) && !mentions(r.said).size && judge(r, mentions).sure.length),
+  );
+  assert.deepEqual([...new Set(forNothing.map((r) => r.id))], ["day3_consultation01_005"]);
+});
+
 test("with two AIs, a nurse needs two listens, and one of them without the word list", () => {
   for (const line of LINES)
     for (const r of readBoth(line))
