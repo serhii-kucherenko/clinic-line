@@ -56,7 +56,7 @@ test("each sign of a line that can't be heard", () => {
     unclear(both("I am. I agree. I agree. I agree. I agree. I agree. I agree.")),
     "the same words again and again",
   );
-  assert.equal(unclear({ plain: "I feel tired", listed: "The next train" }), "the two listens differ");
+  assert.equal(unclear({ plain: "I feel tired", listed: "The next train" }), "the listens differ");
   assert.equal(unclear({ plain: "Uh, I feel tired.", listed: "I feel tired" }), undefined);
 });
 
@@ -115,4 +115,25 @@ const INVENTED = [
 
 test("none of the nine emergencies the word list invented reaches a nurse", () => {
   for (const [plain, listed] of INVENTED) assert.equal(new Call().hear({ plain, listed }).step, "repeat", listed);
+});
+
+test("two AIs: a word one of them gets wrong twice is caught by the other", () => {
+  // Real texts from a call that breaks up. The doctor said "you're feeling more breathless".
+  const wrong = both("You said you've been more breakfast even walking to the shops.");
+  assert.equal(new Call().hear(wrong).step, "visit");
+  const second = both("You said you've been more breathless even walking to the shops.");
+  assert.equal(new Call().hear({ ...second, second: wrong }).step, "nurse");
+  assert.equal(new Call().hear({ ...wrong, second: { ...wrong, listed: second.plain } }).step, "repeat");
+});
+
+test("two AIs: the word list alone never sends a nurse", () => {
+  const nudged = { plain: "some tummy pain since Monday", listed: "some chest pain since Monday" };
+  assert.equal(new Call().hear({ ...nudged, second: nudged }).step, "repeat");
+});
+
+test("two AIs may differ a little more than one AI from itself", () => {
+  const first = both("I need to renew my prescription for the cream please");
+  const other = both("I need to renew the prescription for my creams please");
+  assert.equal(unclear({ ...first, second: other }), undefined);
+  assert.equal(unclear({ plain: first.plain, listed: other.plain }), "the listens differ");
 });
